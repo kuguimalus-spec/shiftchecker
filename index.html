@@ -17,7 +17,8 @@ header.editing .btn-mode{background:#fef08a;color:#713f12}
 .wrap{overflow-x:auto;background:#fff}
 table{border-collapse:collapse;width:100%;table-layout:fixed;font-size:12px}
 th,td{border:1px solid #cbd5e1;text-align:center;height:38px;padding:2px;overflow:hidden;touch-action:manipulation}
-html,body,button,th,td{touch-action:manipulation}
+html,body{touch-action:manipulation}
+button,th,td{touch-action:none}
 th{background:#f1f5f9;position:sticky;top:0;z-index:5}
 .col-name{width:64px;position:sticky;left:0;background:#f8fafc;z-index:6;font-weight:bold;text-align:left;padding-left:4px}
 th.col-name{z-index:10;background:#e2e8f0}
@@ -246,12 +247,11 @@ document.getElementById('prevW').onclick=()=>{if(state.week>0){state.week--;rend
 document.getElementById('nextW').onclick=()=>{if(state.week<3){state.week++;render()}};
 document.getElementById('btnReset').onclick=()=>{if(confirm('全データを初期化しますか？')){try{localStorage.removeItem('shift_proto')}catch(e){}state.data=Array.from({length:15},()=>Array(28).fill(''));render()}};
 
-let lastTouchEnd=0;
-document.addEventListener('touchend',e=>{
-  const now=Date.now();
-  if(now-lastTouchEnd<=300){e.preventDefault();}
-  lastTouchEnd=now;
-},{passive:false});
+document.addEventListener('touchend', e => {
+  if (e.target.closest('td, th, button')) {
+    e.preventDefault();
+  }
+}, { passive: false });
 
 render();
 </script>
