@@ -154,20 +154,68 @@ function render(){
   });
   document.getElementById('tbl').innerHTML=html+'</tbody>';
 }
-
-function handleTap(r,d){
-  if(!state.edit)return;
-  const cur=state.data[r][d];
-  const toggles=SHIFTS.filter(s=>s.toggle).map(s=>s.id);
-  if(cur!==state.brush){
-    state.data[r][d]=state.brush;
-  }else{
-    const idx=toggles.indexOf(cur);
-    const next=toggles[(idx+1)%toggles.length];
-    state.data[r][d]=next;
-    state.brush=next;
+function updateCell(r, d) {
+  save();
+  const s = getShift(state.data[r][d]);
+  const td = tbl.querySelector(`td[data-r="${r}"][data-d="${d}"]`);
+  if (td) {
+    td.textContent = s.label;
+    td.className = `col-day ${s.cls}`;
   }
-  save();render();
+  const { dayErr, streak } = checkRules();
+  // 全セルの連勤枠線のみクラス更新
+  tbl.querySelectorAll('td[data-r]').forEach(cell => {
+    const cr = +cell.dataset.r, cd = +cell.dataset.d;
+    cell.classList.toggle('streak', streak[cr][cd]);
+  });
+  // ヘッダーのエラー更新
+  const start = state.viewAll ? 0 : state.week * 7;
+  const ths = tbl.querySelectorAll('thead th.col-day');
+  ths.forEach((th, idx) => {
+    const dIdx = start + idx;
+    const err = dayErr[dIdx];
+    th.classList.toggle('warn-day', !!err);
+    th.onclick = err ? () => alert(`${dIdx + 1}日目: ${err}`) : null;
+  });
+  // 1週表示時の休日カウント更新
+  if (!state.viewAll) {
+    const tr = tbl.querySelectorAll('tbody tr')[r];
+    const cntTd = tr && tr.querySelector('.col-cnt');
+    if (cntTd) {
+      let offCnt = 0;
+      for (let i = start; i < start + 7; i++) {
+        if (getShift(state.data[r][i]).type === 'off') offCnt++;
+      }
+      cntTd.textContent = offCnt;
+      cntTd.classList.toggle('warn-cnt', offCnt < 2);
+    }
+  }
+}
+
+function handleTap(r, d) {
+  if (!state.edit) return;
+  const cur = state.data[r][d];
+  const toggles = SHIFTS.filter(s => s.toggle).map(s => s.id);
+  if (cur !== state.brush) {
+    state.data[r][d] = state.brush;
+  } else {
+    const idx = toggles.indexOf(cur);
+    const next = toggles[(idx + 1) % toggles.length];
+    state.data[r][d] = next;
+    state.brush = next;
+  }
+  document.getElementById('brushLabel').textContent = state.brush || '空白';
+  updateCell(r, d);
+}
+
+function pickShift(id) {
+  if (targetCell) {
+    state.data[targetCell.r][targetCell.d] = id;
+    state.brush = id;
+    document.getElementById('brushLabel').textContent = state.brush || '空白';
+    updateCell(targetCell.r, targetCell.d);
+  }
+  closeModal();
 }
 
 const tbl=document.getElementById('tbl');
@@ -191,14 +239,6 @@ tbl.addEventListener('pointerup',e=>{
 
 function closeModal(){document.getElementById('modal').classList.remove('open')}
 document.getElementById('menuGrid').innerHTML=SHIFTS.map(s=>`<button class="${s.cls}" onclick="pickShift('${s.id}')">${s.label||'空白'}</button>`).join('');
-function pickShift(id){
-  if(targetCell){
-    state.data[targetCell.r][targetCell.d]=id;
-    state.brush=id;
-    save();render();
-  }
-  closeModal();
-}
 
 document.getElementById('btnMode').onclick=()=>{state.edit=!state.edit;render()};
 document.getElementById('btnView').onclick=()=>{state.viewAll=!state.viewAll;render()};
