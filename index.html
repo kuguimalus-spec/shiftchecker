@@ -2,25 +2,24 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>シフト管理プロトタイプ</title>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>シフト管理</title>
 <style>
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;font-family:sans-serif;background:#f4f5f7;color:#222;user-select:none;-webkit-user-select:none;padding-bottom:60px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+html,body{margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,sans-serif;background:#f4f5f7;color:#222;user-select:none;-webkit-user-select:none;overflow-x:hidden}
+body{padding-bottom:60px}
 header{position:sticky;top:0;z-index:20;background:#1e293b;color:#fff;padding:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between}
 header.editing{background:#b91c1c}
-button{border:none;border-radius:6px;padding:6px 10px;font-size:13px;font-weight:bold;cursor:pointer}
+button{border:none;border-radius:6px;padding:8px 12px;font-size:14px;font-weight:bold;cursor:pointer}
 .btn-mode{background:#fff;color:#1e293b}
 header.editing .btn-mode{background:#fef08a;color:#713f12}
 .btn-sub{background:#334155;color:#fff}
-.bar{background:#fff;padding:6px 10px;font-size:12px;border-bottom:1px solid #ddd;display:flex;justify-content:space-between;align-items:center}
-.wrap{overflow-x:auto;background:#fff}
-table{border-collapse:collapse;width:100%;table-layout:fixed;font-size:12px}
-th,td{border:1px solid #cbd5e1;text-align:center;height:38px;padding:2px;overflow:hidden;touch-action:manipulation}
-html,body{touch-action:manipulation}
-button,th,td{touch-action:none}
+.bar{background:#fff;padding:6px 10px;font-size:13px;border-bottom:1px solid #ddd;display:flex;justify-content:space-between;align-items:center}
+.wrap{overflow-x:auto;background:#fff;width:100%}
+table{border-collapse:collapse;width:100%;table-layout:fixed;font-size:13px}
+th,td{border:1px solid #cbd5e1;text-align:center;height:40px;padding:2px;overflow:hidden}
 th{background:#f1f5f9;position:sticky;top:0;z-index:5}
-.col-name{width:64px;position:sticky;left:0;background:#f8fafc;z-index:6;font-weight:bold;text-align:left;padding-left:4px}
+.col-name{width:66px;position:sticky;left:0;background:#f8fafc;z-index:6;font-weight:bold;text-align:left;padding-left:4px}
 th.col-name{z-index:10;background:#e2e8f0}
 .col-day{width:38px}
 .col-cnt{width:34px;background:#f8fafc;font-weight:bold}
@@ -33,24 +32,24 @@ th.col-name{z-index:10;background:#e2e8f0}
 .s-sp{background:#fef3c7;color:#92400e}
 #modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:50;align-items:flex-end;justify-content:center}
 #modal.open{display:flex}
-.sheet{background:#fff;width:100%;max-width:480px;border-radius:16px 16px 0 0;padding:16px}
+.sheet{background:#fff;width:100%;max-width:480px;border-radius:16px 16px 0 0;padding:16px 16px 40px}
 .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
-.grid button{padding:12px 4px;border:1px solid #cbd5e1;font-size:13px}
+.grid button{padding:12px 4px;border:1px solid #cbd5e1;font-size:14px}
 </style>
 </head>
 <body>
 <header id="hdr">
-  <button class="btn-mode" id="btnMode">閲覧中（タップで編集）</button>
+  <button type="button" class="btn-mode" id="btnMode">閲覧中（タップで編集）</button>
   <div>
-    <button class="btn-sub" id="btnView">4週表示へ</button>
-    <button class="btn-sub" id="btnReset">初期化</button>
+    <button type="button" class="btn-sub" id="btnView">4週表示へ</button>
+    <button type="button" class="btn-sub" id="btnReset">初期化</button>
   </div>
 </header>
 <div class="bar">
   <div id="weekNav">
-    <button class="btn-sub" id="prevW">◀</button>
+    <button type="button" class="btn-sub" id="prevW">◀</button>
     <span id="weekLabel" style="margin:0 8px;font-weight:bold">第1週</span>
-    <button class="btn-sub" id="nextW">▶</button>
+    <button type="button" class="btn-sub" id="nextW">▶</button>
   </div>
   <div>選択中: <strong id="brushLabel">非番</strong></div>
 </div>
@@ -60,7 +59,7 @@ th.col-name{z-index:10;background:#e2e8f0}
   <div class="sheet">
     <div style="display:flex;justify-content:space-between;align-items:center">
       <strong>勤務内容を選択（長押しメニュー）</strong>
-      <button onclick="closeModal()">閉じる</button>
+      <button type="button" onclick="closeModal()">閉じる</button>
     </div>
     <div class="grid" id="menuGrid"></div>
   </div>
@@ -88,10 +87,7 @@ const STAFF=Array.from({length:15},(_,i)=>({
 const DAYS=['月','火','水','木','金','土','日'];
 
 function loadData(){
-  try{
-    const raw=localStorage.getItem('shift_proto');
-    if(raw)return JSON.parse(raw);
-  }catch(e){}
+  try{const raw=localStorage.getItem('shift_proto');if(raw)return JSON.parse(raw);}catch(e){}
   return Array.from({length:15},()=>Array(28).fill(''));
 }
 function save(){
@@ -99,7 +95,7 @@ function save(){
 }
 
 let state={edit:false,viewAll:false,week:0,brush:'非番',data:loadData()};
-let pressTimer=null,longPressed=false,targetCell=null;
+let pressTimer=null,longPressed=false,targetCell=null,moved=false;
 
 const getShift=id=>SHIFTS.find(s=>s.id===id)||SHIFTS[0];
 
@@ -137,7 +133,7 @@ function render(){
   let html='<thead><tr><th class="col-name">氏名</th>';
   for(let d=start;d<end;d++){
     const err=dayErr[d];
-    html+=`<th class="col-day ${err?'warn-day':''}" onclick="${err?`alert('${d+1}日目: ${err}')`:''}">${d+1}<br>${DAYS[d%7]}</th>`;
+    html+=`<th class="col-day ${err?'warn-day':''}" data-err="${err?`${d+1}日目: ${err}`:''}">${d+1}<br>${DAYS[d%7]}</th>`;
   }
   if(!state.viewAll)html+='<th class="col-cnt">休</th>';
   html+='</tr></thead><tbody>';
@@ -155,105 +151,92 @@ function render(){
   });
   document.getElementById('tbl').innerHTML=html+'</tbody>';
 }
-function updateCell(r, d) {
+
+function updateCell(r,d){
   save();
-  const s = getShift(state.data[r][d]);
-  const td = tbl.querySelector(`td[data-r="${r}"][data-d="${d}"]`);
-  if (td) {
-    td.textContent = s.label;
-    td.className = `col-day ${s.cls}`;
-  }
-  const { dayErr, streak } = checkRules();
-  // 全セルの連勤枠線のみクラス更新
-  tbl.querySelectorAll('td[data-r]').forEach(cell => {
-    const cr = +cell.dataset.r, cd = +cell.dataset.d;
-    cell.classList.toggle('streak', streak[cr][cd]);
+  const s=getShift(state.data[r][d]);
+  const td=tbl.querySelector(`td[data-r="${r}"][data-d="${d}"]`);
+  if(td){td.textContent=s.label;td.className=`col-day ${s.cls}`;}
+  const{dayErr,streak}=checkRules();
+  tbl.querySelectorAll('td[data-r]').forEach(cell=>{
+    cell.classList.toggle('streak',streak[+cell.dataset.r][+cell.dataset.d]);
   });
-  // ヘッダーのエラー更新
-  const start = state.viewAll ? 0 : state.week * 7;
-  const ths = tbl.querySelectorAll('thead th.col-day');
-  ths.forEach((th, idx) => {
-    const dIdx = start + idx;
-    const err = dayErr[dIdx];
-    th.classList.toggle('warn-day', !!err);
-    th.onclick = err ? () => alert(`${dIdx + 1}日目: ${err}`) : null;
+  const start=state.viewAll?0:state.week*7;
+  tbl.querySelectorAll('thead th.col-day').forEach((th,idx)=>{
+    const dIdx=start+idx,err=dayErr[dIdx];
+    th.classList.toggle('warn-day',!!err);
+    th.dataset.err=err?`${dIdx+1}日目: ${err}`:'';
   });
-  // 1週表示時の休日カウント更新
-  if (!state.viewAll) {
-    const tr = tbl.querySelectorAll('tbody tr')[r];
-    const cntTd = tr && tr.querySelector('.col-cnt');
-    if (cntTd) {
-      let offCnt = 0;
-      for (let i = start; i < start + 7; i++) {
-        if (getShift(state.data[r][i]).type === 'off') offCnt++;
-      }
-      cntTd.textContent = offCnt;
-      cntTd.classList.toggle('warn-cnt', offCnt < 2);
+  if(!state.viewAll){
+    const cntTd=tbl.querySelectorAll('tbody tr')[r]?.querySelector('.col-cnt');
+    if(cntTd){
+      let offCnt=0;
+      for(let i=start;i<start+7;i++)if(getShift(state.data[r][i]).type==='off')offCnt++;
+      cntTd.textContent=offCnt;
+      cntTd.classList.toggle('warn-cnt',offCnt<2);
     }
   }
 }
 
-function handleTap(r, d) {
-  if (!state.edit) return;
-  const cur = state.data[r][d];
-  const toggles = SHIFTS.filter(s => s.toggle).map(s => s.id);
-  if (cur !== state.brush) {
-    state.data[r][d] = state.brush;
-  } else {
-    const idx = toggles.indexOf(cur);
-    const next = toggles[(idx + 1) % toggles.length];
-    state.data[r][d] = next;
-    state.brush = next;
+function handleTap(r,d){
+  if(!state.edit)return;
+  const cur=state.data[r][d];
+  const toggles=SHIFTS.filter(s=>s.toggle).map(s=>s.id);
+  if(cur!==state.brush){
+    state.data[r][d]=state.brush;
+  }else{
+    const next=toggles[(toggles.indexOf(cur)+1)%toggles.length];
+    state.data[r][d]=next;
+    state.brush=next;
   }
-  document.getElementById('brushLabel').textContent = state.brush || '空白';
-  updateCell(r, d);
-}
-
-function pickShift(id) {
-  if (targetCell) {
-    state.data[targetCell.r][targetCell.d] = id;
-    state.brush = id;
-    document.getElementById('brushLabel').textContent = state.brush || '空白';
-    updateCell(targetCell.r, targetCell.d);
-  }
-  closeModal();
+  document.getElementById('brushLabel').textContent=state.brush||'空白';
+  updateCell(r,d);
 }
 
 const tbl=document.getElementById('tbl');
 tbl.addEventListener('pointerdown',e=>{
   const td=e.target.closest('td[data-r]');
   if(!td||!state.edit)return;
-  longPressed=false;
+  longPressed=false;moved=false;
   targetCell={r:+td.dataset.r,d:+td.dataset.d};
   pressTimer=setTimeout(()=>{
     longPressed=true;
     document.getElementById('modal').classList.add('open');
   },400);
 });
-tbl.addEventListener('pointermove',()=>clearTimeout(pressTimer));
-tbl.addEventListener('pointerup',e=>{
-  clearTimeout(pressTimer);
+tbl.addEventListener('pointermove',()=>{moved=true;clearTimeout(pressTimer);});
+tbl.addEventListener('pointercancel',()=>clearTimeout(pressTimer));
+tbl.addEventListener('click',e=>{
+  const th=e.target.closest('th[data-err]');
+  if(th&&th.dataset.err){alert(th.dataset.err);return;}
   const td=e.target.closest('td[data-r]');
-  if(!td||longPressed)return;
+  if(!td||longPressed||moved)return;
   handleTap(+td.dataset.r,+td.dataset.d);
 });
 
-function closeModal(){document.getElementById('modal').classList.remove('open')}
-document.getElementById('menuGrid').innerHTML=SHIFTS.map(s=>`<button class="${s.cls}" onclick="pickShift('${s.id}')">${s.label||'空白'}</button>`).join('');
-
-document.getElementById('btnMode').onclick=()=>{state.edit=!state.edit;render()};
-document.getElementById('btnView').onclick=()=>{state.viewAll=!state.viewAll;render()};
-document.getElementById('prevW').onclick=()=>{if(state.week>0){state.week--;render()}};
-document.getElementById('nextW').onclick=()=>{if(state.week<3){state.week++;render()}};
-document.getElementById('btnReset').onclick=()=>{if(confirm('全データを初期化しますか？')){try{localStorage.removeItem('shift_proto')}catch(e){}state.data=Array.from({length:15},()=>Array(28).fill(''));render()}};
-
-document.addEventListener('touchend', e => {
-  if (e.target.closest('td, th, button')) {
-    e.preventDefault();
+function closeModal(){document.getElementById('modal').classList.remove('open');}
+document.getElementById('menuGrid').innerHTML=SHIFTS.map(s=>`<button type="button" class="${s.cls}" onclick="pickShift('${s.id}')">${s.label||'空白'}</button>`).join('');
+function pickShift(id){
+  if(targetCell){
+    state.data[targetCell.r][targetCell.d]=id;
+    state.brush=id;
+    document.getElementById('brushLabel').textContent=state.brush||'空白';
+    updateCell(targetCell.r,targetCell.d);
   }
-}, { passive: false });
+  closeModal();
+}
 
+document.getElementById('btnMode').addEventListener('click',()=>{state.edit=!state.edit;render();});
+document.getElementById('btnView').addEventListener('click',()=>{state.viewAll=!state.viewAll;render();});
+document.getElementById('prevW').addEventListener('click',()=>{if(state.week>0){state.week--;render();}});
+document.getElementById('nextW').addEventListener('click',()=>{if(state.week<3){state.week++;render();}});
+document.getElementById('btnReset').addEventListener('click',()=>{
+  if(confirm('全データを初期化しますか？')){
+    try{localStorage.removeItem('shift_proto')}catch(e){}
+    state.data=Array.from({length:15},()=>Array(28).fill(''));
+    render();
+  }
+});
+
+document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});
 render();
-</script>
-</body>
-</html>
