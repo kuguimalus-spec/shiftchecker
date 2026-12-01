@@ -206,6 +206,7 @@ tbl.addEventListener('pointerdown',e=>{
 });
 tbl.addEventListener('pointermove',()=>{moved=true;clearTimeout(pressTimer);});
 tbl.addEventListener('pointercancel',()=>clearTimeout(pressTimer));
+tbl.addEventListener('pointerup',()=>clearTimeout(pressTimer));
 tbl.addEventListener('click',e=>{
   const th=e.target.closest('th[data-err]');
   if(th&&th.dataset.err){alert(th.dataset.err);return;}
