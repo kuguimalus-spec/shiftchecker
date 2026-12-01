@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>シフト管理プロトタイプ</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:sans-serif;background:#f4f5f7;color:#222;user-select:none;-webkit-user-select:none;padding-bottom:60px}
+header{position:sticky;top:0;z-index:20;background:#1e293b;color:#fff;padding:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between}
+header.editing{background:#b91c1c}
+button{border:none;border-radius:6px;padding:6px 10px;font-size:13px;font-weight:bold;cursor:pointer}
+.btn-mode{background:#fff;color:#1e293b}
+header.editing .btn-mode{background:#fef08a;color:#713f12}
+.btn-sub{background:#334155;color:#fff}
+.bar{background:#fff;padding:6px 10px;font-size:12px;border-bottom:1px solid #ddd;display:flex;justify-content:space-between;align-items:center}
+.wrap{overflow-x:auto;background:#fff}
+table{border-collapse:collapse;width:100%;table-layout:fixed;font-size:12px}
+th,td{border:1px solid #cbd5e1;text-align:center;height:38px;padding:2px;overflow:hidden;touch-action:manipulation}
+html,body,button,th,td{touch-action:manipulation}
+th{background:#f1f5f9;position:sticky;top:0;z-index:5}
+.col-name{width:64px;position:sticky;left:0;background:#f8fafc;z-index:6;font-weight:bold;text-align:left;padding-left:4px}
+th.col-name{z-index:10;background:#e2e8f0}
+.col-day{width:38px}
+.col-cnt{width:34px;background:#f8fafc;font-weight:bold}
+.warn-day{background:#fee2e2!important;color:#b91c1c}
+.warn-cnt{color:#dc2626;background:#fef2f2}
+.streak{box-shadow:inset 0 0 0 2px #ef4444}
+.s-off{background:#e2e8f0;color:#475569}
+.s-hol{background:#fce7f3;color:#be185d}
+.s-work{background:#dbeafe;color:#1e40af}
+.s-sp{background:#fef3c7;color:#92400e}
+#modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:50;align-items:flex-end;justify-content:center}
+#modal.open{display:flex}
+.sheet{background:#fff;width:100%;max-width:480px;border-radius:16px 16px 0 0;padding:16px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.grid button{padding:12px 4px;border:1px solid #cbd5e1;font-size:13px}
+</style>
+</head>
+<body>
+<header id="hdr">
+  <button class="btn-mode" id="btnMode">閲覧中（タップで編集）</button>
+  <div>
+    <button class="btn-sub" id="btnView">4週表示へ</button>
+    <button class="btn-sub" id="btnReset">初期化</button>
+  </div>
+</header>
+<div class="bar">
+  <div id="weekNav">
+    <button class="btn-sub" id="prevW">◀</button>
+    <span id="weekLabel" style="margin:0 8px;font-weight:bold">第1週</span>
+    <button class="btn-sub" id="nextW">▶</button>
+  </div>
+  <div>選択中: <strong id="brushLabel">非番</strong></div>
+</div>
+<div class="wrap"><table id="tbl"></table></div>
+
+<div id="modal">
+  <div class="sheet">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <strong>勤務内容を選択（長押しメニュー）</strong>
+      <button onclick="closeModal()">閉じる</button>
+    </div>
+    <div class="grid" id="menuGrid"></div>
+  </div>
+</div>
+
+<script>
+const SHIFTS=[
+  {id:'',label:'',type:'empty',cls:'',toggle:true},
+  {id:'非番',label:'非番',type:'off',cls:'s-off',toggle:true},
+  {id:'週休',label:'週休',type:'off',cls:'s-hol',toggle:true},
+  {id:'早番',label:'早番',type:'work',cls:'s-work',toggle:true},
+  {id:'遅番',label:'遅番',type:'work',cls:'s-work',toggle:true},
+  {id:'有給',label:'有給',type:'off',cls:'s-hol',toggle:false},
+  {id:'特休',label:'特休',type:'off',cls:'s-hol',toggle:false},
+  {id:'10時',label:'10時',type:'work',cls:'s-sp',toggle:false},
+  {id:'11時',label:'11時',type:'work',cls:'s-sp',toggle:false},
+  {id:'13時',label:'13時',type:'work',cls:'s-sp',toggle:false},
+  {id:'応援',label:'応援',type:'work',cls:'s-sp',toggle:false},
+  {id:'研修',label:'研修',type:'work',cls:'s-sp',toggle:false}
+];
+const STAFF=Array.from({length:15},(_,i)=>({
+  name:`社員${String(i+1).padStart(2,'0')}`,
+  skills:i<5?['締め','レジ']:['レジ']
+}));
+const DAYS=['月','火','水','木','金','土','日'];
+
+function loadData(){
+  try{
+    const raw=localStorage.getItem('shift_proto');
+    if(raw)return JSON.parse(raw);
+  }catch(e){}
+  return Array.from({length:15},()=>Array(28).fill(''));
+}
+function save(){
+  try{localStorage.setItem('shift_proto',JSON.stringify(state.data));}catch(e){}
+}
+
+let state={edit:false,viewAll:false,week:0,brush:'非番',data:loadData()};
+let pressTimer=null,longPressed=false,targetCell=null;
+
+const getShift=id=>SHIFTS.find(s=>s.id===id)||SHIFTS[0];
+
+function checkRules(){
+  const dayErr=Array(28).fill('');
+  for(let d=0;d<28;d++){
+    let closeCnt=0;
+    STAFF.forEach((st,r)=>{if(getShift(state.data[r][d]).type==='work'&&st.skills.includes('締め'))closeCnt++;});
+    if(closeCnt<1)dayErr[d]='必須業務「締め」担当が0人です';
+  }
+  const streak=Array.from({length:15},()=>Array(28).fill(false));
+  STAFF.forEach((_,r)=>{
+    let cnt=0;
+    for(let d=0;d<28;d++){
+      if(getShift(state.data[r][d]).type==='work'){
+        cnt++;
+        if(cnt>=6)for(let k=0;k<cnt;k++)streak[r][d-k]=true;
+      }else cnt=0;
+    }
+  });
+  return{dayErr,streak};
+}
+
+function render(){
+  const{dayErr,streak}=checkRules();
+  const start=state.viewAll?0:state.week*7;
+  const end=state.viewAll?28:start+7;
+  document.getElementById('hdr').className=state.edit?'editing':'';
+  document.getElementById('btnMode').textContent=state.edit?'編集中（タップで終了）':'閲覧中（タップで編集）';
+  document.getElementById('btnView').textContent=state.viewAll?'1週表示へ':'4週表示へ';
+  document.getElementById('weekNav').style.visibility=state.viewAll?'hidden':'visible';
+  document.getElementById('weekLabel').textContent=`第${state.week+1}週`;
+  document.getElementById('brushLabel').textContent=state.brush||'空白';
+
+  let html='<thead><tr><th class="col-name">氏名</th>';
+  for(let d=start;d<end;d++){
+    const err=dayErr[d];
+    html+=`<th class="col-day ${err?'warn-day':''}" onclick="${err?`alert('${d+1}日目: ${err}')`:''}">${d+1}<br>${DAYS[d%7]}</th>`;
+  }
+  if(!state.viewAll)html+='<th class="col-cnt">休</th>';
+  html+='</tr></thead><tbody>';
+
+  STAFF.forEach((st,r)=>{
+    html+=`<tr><td class="col-name">${st.name}</td>`;
+    let offCnt=0;
+    for(let d=start;d<end;d++){
+      const s=getShift(state.data[r][d]);
+      if(s.type==='off')offCnt++;
+      html+=`<td class="col-day ${s.cls} ${streak[r][d]?'streak':''}" data-r="${r}" data-d="${d}">${s.label}</td>`;
+    }
+    if(!state.viewAll)html+=`<td class="col-cnt ${offCnt<2?'warn-cnt':''}">${offCnt}</td>`;
+    html+='</tr>';
+  });
+  document.getElementById('tbl').innerHTML=html+'</tbody>';
+}
+
+function handleTap(r,d){
+  if(!state.edit)return;
+  const cur=state.data[r][d];
+  const toggles=SHIFTS.filter(s=>s.toggle).map(s=>s.id);
+  if(cur!==state.brush){
+    state.data[r][d]=state.brush;
+  }else{
+    const idx=toggles.indexOf(cur);
+    const next=toggles[(idx+1)%toggles.length];
+    state.data[r][d]=next;
+    state.brush=next;
+  }
+  save();render();
+}
+
+const tbl=document.getElementById('tbl');
+tbl.addEventListener('pointerdown',e=>{
+  const td=e.target.closest('td[data-r]');
+  if(!td||!state.edit)return;
+  longPressed=false;
+  targetCell={r:+td.dataset.r,d:+td.dataset.d};
+  pressTimer=setTimeout(()=>{
+    longPressed=true;
+    document.getElementById('modal').classList.add('open');
+  },400);
+});
+tbl.addEventListener('pointermove',()=>clearTimeout(pressTimer));
+tbl.addEventListener('pointerup',e=>{
+  clearTimeout(pressTimer);
+  const td=e.target.closest('td[data-r]');
+  if(!td||longPressed)return;
+  handleTap(+td.dataset.r,+td.dataset.d);
+});
+
+function closeModal(){document.getElementById('modal').classList.remove('open')}
+document.getElementById('menuGrid').innerHTML=SHIFTS.map(s=>`<button class="${s.cls}" onclick="pickShift('${s.id}')">${s.label||'空白'}</button>`).join('');
+function pickShift(id){
+  if(targetCell){
+    state.data[targetCell.r][targetCell.d]=id;
+    state.brush=id;
+    save();render();
+  }
+  closeModal();
+}
+
+document.getElementById('btnMode').onclick=()=>{state.edit=!state.edit;render()};
+document.getElementById('btnView').onclick=()=>{state.viewAll=!state.viewAll;render()};
+document.getElementById('prevW').onclick=()=>{if(state.week>0){state.week--;render()}};
+document.getElementById('nextW').onclick=()=>{if(state.week<3){state.week++;render()}};
+document.getElementById('btnReset').onclick=()=>{if(confirm('全データを初期化しますか？')){try{localStorage.removeItem('shift_proto')}catch(e){}state.data=Array.from({length:15},()=>Array(28).fill(''));render()}};
+
+let lastTouchEnd=0;
+document.addEventListener('touchend',e=>{
+  const now=Date.now();
+  if(now-lastTouchEnd<=300){e.preventDefault();}
+  lastTouchEnd=now;
+},{passive:false});
+
+render();
+</script>
+</body>
+</html>
