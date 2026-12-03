@@ -90,6 +90,7 @@ nav button.active{color:#2563eb;border-top:3px solid #2563eb;background:#eff6ff}
   </div>
   <div class="card">
     <strong>3. シフト種別（トグル対象・色分け）</strong>
+    <div style="font-size:11px;color:#64748b;margin-top:4px">※「空白」は通常出勤として扱われます</div>
     <div id="cfgShifts" style="margin-top:8px"></div>
     <div class="row" style="margin-top:8px">
       <input id="newShiftLbl" placeholder="表示(例:10:00)" style="width:95px">
@@ -118,7 +119,7 @@ nav button.active{color:#2563eb;border-top:3px solid #2563eb;background:#eff6ff}
 <script>
 const DEF_TASKS=[{name:'締め',wd:true,we:true},{name:'レジ',wd:true,we:true},{name:'発注',wd:true,we:false}];
 const DEF_SHIFTS=[
-  {id:'',label:'',type:'empty',cls:'',toggle:true},
+  {id:'',label:'',type:'work',cls:'',toggle:true},
   {id:'週休',label:'週休',type:'off',cls:'s-hol',toggle:true},
   {id:'非番',label:'非番',type:'off',cls:'s-off',toggle:true},
   {id:'年休',label:'年休',type:'off',cls:'s-hol',toggle:true},
@@ -142,6 +143,7 @@ function saveAll(){
 }
 
 let cfg={tasks:load('sc_tasks',DEF_TASKS),shifts:load('sc_shifts',DEF_SHIFTS),staff:load('sc_staff',DEF_STAFF)};
+if(cfg.shifts[0]&&cfg.shifts[0].id===''){cfg.shifts[0].type='work';}
 let state={edit:false,viewAll:false,week:0,brush:'週休',hols:load('sc_hols',Array(28).fill(false)),data:load('sc_data',Array.from({length:15},()=>Array(28).fill('')))};
 while(state.data.length<cfg.staff.length)state.data.push(Array(28).fill(''));
 
@@ -256,7 +258,8 @@ tbl.addEventListener('click',e=>{
   if(th){
     const d=+th.dataset.d;
     if(state.edit){state.hols[d]=!state.hols[d];saveAll();render();}
-    else if(th.dataset.err)alert(`${d+1}日目（${isHoliday(d)?'土日祝':'平日'}）\n${th.dataset.err}`);
+    else if(th.dataset.err)alert(`${d+1}日目（${isHoliday(d)?'土日祝':'平日'}）
+${th.dataset.err}`);
     return;
   }
   const td=e.target.closest('td[data-r]');
