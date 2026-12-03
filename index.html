@@ -18,42 +18,61 @@ button{border:none;font-weight:bold;cursor:pointer}
 header.editing .btn-mode{background:#fef08a;color:#713f12}
 .btn-sub{background:#334155;color:#fff}
 .btn-add{background:#2563eb;color:#fff}
+.btn-green{background:#059669;color:#fff}
 .btn-del{background:#ef4444;color:#fff;padding:4px 8px}
 .bar{background:#fff;padding:6px 10px;font-size:12px;border-bottom:1px solid #ddd;display:flex;justify-content:space-between;align-items:center}
 .wrap{overflow-x:auto;background:#fff;width:100%}
 table{border-collapse:collapse;width:100%;table-layout:fixed;font-size:11px}
 th,td{border:1px solid #cbd5e1;text-align:center;height:38px;padding:1px;overflow:hidden;white-space:nowrap}
 th{background:#f1f5f9;position:sticky;top:0;z-index:5}
-.col-name{width:64px;position:sticky;left:0;background:#f8fafc;z-index:6;font-weight:bold;text-align:left;padding-left:4px;color:#1e293b}
+.col-name{width:64px;position:sticky;left:0;background:#f8fafc;z-index:6;font-weight:bold;text-align:left;padding-left:4px}
 th.col-name{z-index:10;background:#e2e8f0}
 .col-day{width:38px}
 .col-cnt{width:30px;background:#f8fafc;font-weight:bold}
-.th-sun,.th-hol{color:#dc2626}
-.th-sat{color:#2563eb}
+.th-hol{color:#dc2626}
 .warn-day{background:#fee2e2!important;box-shadow:inset 0 -3px 0 #dc2626}
 .warn-cnt{color:#dc2626;background:#fef2f2}
 .streak{box-shadow:inset 0 0 0 2px #ef4444}
-.s-off{background:#e2e8f0;color:#475569}
+.s-bold{font-weight:bold}
+.s-off{background:#e2e8f0;color:#334155}
 .s-hol{background:#fce7f3;color:#be185d}
 .s-work{background:#dbeafe;color:#1e40af}
 .s-sp{background:#fef3c7;color:#92400e}
-.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:50;align-items:flex-end;justify-content:center}
-.modal.open{display:flex}
-.sheet{background:#fff;width:100%;max-width:480px;border-radius:16px 16px 0 0;padding:16px 16px 36px;max-height:85vh;overflow-y:auto}
+#modal,#statModal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:50;align-items:flex-end;justify-content:center}
+#statModal{align-items:center;padding:16px}
+#modal.open,#statModal.open{display:flex}
+.sheet{background:#fff;width:100%;max-width:480px;border-radius:16px 16px 0 0;padding:16px 16px 40px}
+.dialog{background:#fff;width:100%;max-width:420px;border-radius:12px;padding:16px;max-height:85vh;overflow-y:auto}
 .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
 .grid button{padding:10px 2px;border:1px solid #cbd5e1;font-size:12px}
 nav{position:fixed;bottom:0;left:0;right:0;height:52px;background:#fff;border-top:1px solid #cbd5e1;display:flex;z-index:30}
-nav button{flex:1;background:none;color:#64748b;border-radius:0;font-size:14px}
+nav button{flex:1;background:none;color:#64748b;border-radius:0;font-size:13px}
 nav button.active{color:#2563eb;border-top:3px solid #2563eb;background:#eff6ff}
 .sec{padding:12px;display:none}.sec.active{display:block}
-.card{background:#fff;border-radius:8px;padding:10px;margin-bottom:12px;border:1px solid #e2e8f0}
+#viewMain.sec{padding:0}
+.card{background:#fff;border-radius:8px;padding:12px;margin-bottom:12px;border:1px solid #e2e8f0}
 .row{display:flex;gap:6px;align-items:center;margin-bottom:6px;flex-wrap:wrap}
 .skills-box{display:flex;flex-wrap:wrap;gap:6px;padding:4px 0}
 .skills-box label{font-size:12px;background:#f1f5f9;padding:3px 6px;border-radius:4px;display:flex;align-items:center;gap:3px}
 .stat-tabs{display:flex;gap:4px;margin:10px 0}
-.stat-tabs button{flex:1;background:#f1f5f9;color:#334155;font-size:12px;padding:6px 2px}
+.stat-tabs button{flex:1;padding:6px 2px;font-size:12px;background:#f1f5f9;color:#334155}
 .stat-tabs button.active{background:#2563eb;color:#fff}
-.stat-box{background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:10px;margin-top:8px;font-size:13px;line-height:1.7}
+.stat-box{background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:10px;font-size:13px;line-height:1.6}
+.out-btn{width:100%;padding:12px;font-size:14px;margin-top:6px;text-align:center;display:block}
+#previewImg{max-width:100%;border:1px solid #cbd5e1;margin-top:8px;border-radius:4px;display:none}
+@media print{
+  @page{size:A4 landscape;margin:6mm}
+  body{background:#fff;padding:0}
+  header,.bar,nav,#viewCfg,#viewOut,#modal,#statModal{display:none!important}
+  #viewMain{display:block!important}
+  .wrap{overflow:visible!important}
+  table{width:100%!important;font-size:8pt!important}
+  th,td{height:auto!important;padding:2px 1px!important;border:1px solid #666!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .col-name{width:54px!important;position:static!important}
+  .col-day{width:auto!important}
+  .col-cnt,.warn-day,.streak{box-shadow:none!important}
+  .warn-day{background:#f1f5f9!important}
+}
 </style>
 </head>
 <body>
@@ -76,12 +95,37 @@ nav button.active{color:#2563eb;border-top:3px solid #2563eb;background:#eff6ff}
   <div class="wrap"><table id="tbl"></table></div>
 </div>
 
+<div id="viewOut" class="sec">
+  <div class="card">
+    <strong>1. A4横向き プリント用出力</strong>
+    <p style="font-size:12px;color:#475569;margin:4px 0 8px">4週間全体のシフト表のみをA4横向き1枚に収めて印刷・PDF保存します。</p>
+    <button type="button" class="btn-add out-btn" onclick="printA4()">A4横向きで印刷 / PDF保存</button>
+  </div>
+  <div class="card">
+    <strong>2. スマホ共有用 軽量画像（LINE・メール向け）</strong>
+    <p style="font-size:12px;color:#475569;margin:4px 0 8px">縦持ち画面で全体が読み取れる解像度（幅約1,080px）の軽量JPEG画像を生成します。</p>
+    <button type="button" class="btn-green out-btn" onclick="exportImage(false)">共有用画像を生成（長押し保存 / 共有）</button>
+    <button type="button" class="btn-sub out-btn" onclick="exportImage(true)">高精細 印刷用PNG画像をダウンロード</button>
+    <img id="previewImg" alt="生成画像プレビュー">
+  </div>
+  <div class="card">
+    <strong>3. データ出力・担当者引き継ぎ</strong>
+    <p style="font-size:12px;color:#475569;margin:4px 0 8px">Excel用CSVの書き出し、および設定・全履歴の引き継ぎファイル入出力を行います。</p>
+    <button type="button" class="btn-add out-btn" onclick="exportCSV()">CSVファイルを書き出し（当期28日分）</button>
+    <button type="button" class="btn-sub out-btn" onclick="exportBackup()">アプリ間 引き継ぎデータ書き出し（JSON）</button>
+    <label class="out-btn" style="background:#e2e8f0;color:#1e293b;border-radius:6px;font-weight:bold;cursor:pointer">
+      引き継ぎデータを読み込む（JSON）
+      <input type="file" accept=".json" style="display:none" onchange="importBackup(this)">
+    </label>
+  </div>
+</div>
+
 <div id="viewCfg" class="sec">
   <div class="card">
-    <strong>0. シフト開始日（起点日・28日間）</strong>
+    <strong>0. カレンダー起点日（日曜始まり4週間）</strong>
     <div class="row" style="margin-top:8px">
-      <input type="date" id="cfgStart" onchange="changeStartDate(this.value)">
-      <span style="font-size:12px;color:#64748b">※日曜始まり推奨</span>
+      <input type="date" id="cfgStartDate" onchange="changeStartDate(this.value)">
+      <span style="font-size:12px;color:#475569">から28日間</span>
     </div>
   </div>
   <div class="card">
@@ -101,60 +145,53 @@ nav button.active{color:#2563eb;border-top:3px solid #2563eb;background:#eff6ff}
     </div>
   </div>
   <div class="card">
-    <strong>3. シフト種別（トグル対象・色分け）</strong>
+    <strong>3. シフト種別（トグル対象・太字・色分け）</strong>
     <div id="cfgShifts" style="margin-top:8px"></div>
     <div class="row" style="margin-top:8px">
-      <input id="newShiftLbl" placeholder="表示(例:10:00)" style="width:95px">
+      <input id="newShiftLbl" placeholder="表示(例:10:00)" style="width:92px">
       <select id="newShiftType"><option value="work">出勤</option><option value="off">休日</option></select>
       <select id="newShiftCls"><option value="s-work">青</option><option value="s-sp">黄</option><option value="s-hol">桃</option><option value="s-off">灰</option></select>
+      <label style="font-size:12px"><input type="checkbox" id="newShiftBold">太字</label>
       <button type="button" class="btn-add" onclick="addShift()">追加</button>
     </div>
   </div>
-  <div class="card">
-    <strong>4. 担当者引き継ぎ・バックアップ（JSON）</strong>
-    <div class="row" style="margin-top:8px">
-      <button type="button" class="btn-add" onclick="exportBackup()">全データ書き出し</button>
-      <label class="btn-sub" style="padding:6px 10px;border-radius:6px;cursor:pointer">
-        ファイル読込<input type="file" accept=".json" style="display:none" onchange="importBackup(this)">
-      </label>
-    </div>
-    <div style="font-size:11px;color:#64748b">※社員・業務設定・シフト履歴を1ファイルで引き継ぎできます</div>
-  </div>
 </div>
 
-<div id="modalShift" class="modal">
+<div id="modal">
   <div class="sheet">
     <div style="display:flex;justify-content:space-between;align-items:center">
       <strong>勤務内容を選択</strong>
-      <button type="button" onclick="closeModal('modalShift')">閉じる</button>
+      <button type="button" onclick="closeModal()">閉じる</button>
     </div>
     <div class="grid" id="menuGrid"></div>
   </div>
 </div>
 
-<div id="modalStat" class="modal">
-  <div class="sheet">
+<div id="statModal">
+  <div class="dialog">
     <div style="display:flex;justify-content:space-between;align-items:center">
-      <strong id="statTitle">集計</strong>
-      <button type="button" onclick="closeModal('modalStat')">閉じる</button>
+      <strong id="statName">社員集計</strong>
+      <button type="button" onclick="closeStat()">閉じる</button>
     </div>
-    <div class="stat-tabs">
-      <button type="button" id="stTab_shift" onclick="setStatMode('shift')">当シフト内</button>
-      <button type="button" id="stTab_month" onclick="setStatMode('month')">当月内</button>
-      <button type="button" id="stTab_year" onclick="setStatMode('year')">年度内</button>
-      <button type="button" id="stTab_custom" onclick="setStatMode('custom')">任意期間</button>
+    <div class="stat-tabs" id="statTabs">
+      <button type="button" data-p="shift" class="active" onclick="setStatPeriod('shift')">当シフト</button>
+      <button type="button" data-p="month" onclick="setStatPeriod('month')">当月内</button>
+      <button type="button" data-p="year" onclick="setStatPeriod('year')">年度内</button>
+      <button type="button" data-p="custom" onclick="setStatPeriod('custom')">任意期間</button>
     </div>
-    <div id="statCustomRow" class="row" style="display:none">
-      <input type="date" id="stFrom" onchange="renderStat()">
+    <div id="statCustom" class="row" style="display:none">
+      <input type="date" id="statFrom" onchange="calcStats()">
       <span>〜</span>
-      <input type="date" id="stTo" onchange="renderStat()">
+      <input type="date" id="statTo" onchange="calcStats()">
     </div>
+    <div id="statRangeLbl" style="font-size:12px;color:#475569;margin-bottom:6px"></div>
     <div id="statBody" class="stat-box"></div>
   </div>
 </div>
 
 <nav>
   <button type="button" id="tabMain" class="active" onclick="switchTab('Main')">シフト表</button>
+  <button type="button" id="tabOut" onclick="switchTab('Out')">出力・共有</button>
   <button type="button" id="tabCfg" onclick="switchTab('Cfg')">設定</button>
 </nav>
 
@@ -172,24 +209,24 @@ function parseDate(s){
   const [y,m,d]=s.split('-').map(Number);
   return new Date(y,m-1,d);
 }
-function addDays(baseStr,offset){
-  const d=parseDate(baseStr);
-  d.setDate(d.getDate()+offset);
-  return d;
+function addDays(s,n){
+  const d=parseDate(s);
+  d.setDate(d.getDate()+n);
+  return fmtDate(d);
 }
 
 const DEF_DB={
-  meta:{version:1,startDate:getDefaultSunday()},
+  meta:{version:2,startDate:getDefaultSunday()},
   tasks:[{name:'締め',wd:true,we:true},{name:'レジ',wd:true,we:true},{name:'発注',wd:true,we:false}],
   shifts:[
-    {id:'',label:'',type:'work',cls:'',toggle:true},
-    {id:'週休',label:'週休',type:'off',cls:'s-hol',toggle:true},
-    {id:'非番',label:'非番',type:'off',cls:'s-off',toggle:true},
-    {id:'年休',label:'年休',type:'off',cls:'s-hol',toggle:true},
-    {id:'早番',label:'早番',type:'work',cls:'s-work',toggle:false},
-    {id:'遅番',label:'遅番',type:'work',cls:'s-work',toggle:false},
-    {id:'10:00',label:'10:00',type:'work',cls:'s-sp',toggle:false},
-    {id:'11:30',label:'11:30',type:'work',cls:'s-sp',toggle:false}
+    {id:'',label:'',type:'work',cls:'',toggle:true,bold:false},
+    {id:'週休',label:'週休',type:'off',cls:'s-hol',toggle:true,bold:true},
+    {id:'非番',label:'非番',type:'off',cls:'s-off',toggle:true,bold:true},
+    {id:'年休',label:'年休',type:'off',cls:'s-hol',toggle:true,bold:true},
+    {id:'早番',label:'早番',type:'work',cls:'s-work',toggle:false,bold:false},
+    {id:'遅番',label:'遅番',type:'work',cls:'s-work',toggle:false,bold:false},
+    {id:'10:00',label:'10:00',type:'work',cls:'s-sp',toggle:false,bold:false},
+    {id:'11:30',label:'11:30',type:'work',cls:'s-sp',toggle:false,bold:false}
   ],
   staff:Array.from({length:15},(_,i)=>({id:`emp_${i+1}`,name:`社員${String(i+1).padStart(2,'0')}`,skills:i<5?['締め','レジ']:['レジ']})),
   records:{},
@@ -201,45 +238,47 @@ function loadDB(){
     const raw=localStorage.getItem('shift_db_v2');
     if(raw){
       const parsed=JSON.parse(raw);
-      if(parsed.shifts&&parsed.shifts[0])parsed.shifts[0].type='work';
-      return Object.assign({},DEF_DB,parsed);
+      if(parsed&&parsed.meta&&parsed.staff&&parsed.shifts){
+        const emp=parsed.shifts.find(s=>s.id==='');
+        if(emp)emp.type='work';
+        parsed.shifts.forEach(s=>{if(typeof s.bold!=='boolean')s.bold=(s.type==='off');});
+        if(!parsed.records)parsed.records={};
+        if(!parsed.holidays)parsed.holidays={};
+        return parsed;
+      }
     }
   }catch(e){}
   return JSON.parse(JSON.stringify(DEF_DB));
 }
-function saveDB(){
-  try{localStorage.setItem('shift_db_v2',JSON.stringify(db));}catch(e){}
-}
-
 let db=loadDB();
-let ui={edit:false,viewAll:false,week:0,brush:'週休',statEmp:null,statMode:'shift'};
+function saveDB(){try{localStorage.setItem('shift_db_v2',JSON.stringify(db));}catch(e){}}
+
+let ui={edit:false,viewAll:false,week:0,brush:'週休',statEmpId:null,statPeriod:'shift'};
 let pressTimer=null,longPressed=false,targetCell=null,moved=false;
 
 const getShift=id=>db.shifts.find(s=>s.id===id)||db.shifts[0];
 const getVal=(dateStr,empId)=>(db.records[dateStr]&&db.records[dateStr][empId])||'';
 function setVal(dateStr,empId,val){
   if(!db.records[dateStr])db.records[dateStr]={};
-  if(val==='')delete db.records[dateStr][empId];
-  else db.records[dateStr][empId]=val;
+  if(val)db.records[dateStr][empId]=val;
+  else delete db.records[dateStr][empId];
 }
 function getPeriodDates(){
-  return Array.from({length:28},(_,i)=>{
-    const d=addDays(db.meta.startDate,i);
-    const ds=fmtDate(d);
-    const dow=d.getDay();
-    const isCustomHol=!!db.holidays[ds];
-    const isWe=(dow===0||dow===6||isCustomHol);
-    return{idx:i,date:d,ds,dow,isCustomHol,isWe};
-  });
+  return Array.from({length:28},(_,i)=>addDays(db.meta.startDate,i));
+}
+function isHoliday(dateStr){
+  const dow=parseDate(dateStr).getDay();
+  return dow===0||dow===6||!!db.holidays[dateStr];
 }
 
 function checkRules(dates){
   const dayErr=Array(28).fill('');
-  dates.forEach((info,d)=>{
-    const req=db.tasks.filter(t=>info.isWe?t.we:t.wd).map(t=>t.name);
+  dates.forEach((ds,d)=>{
+    const we=isHoliday(ds);
+    const req=db.tasks.filter(t=>we?t.we:t.wd).map(t=>t.name);
     const activeSkills=new Set();
     db.staff.forEach(st=>{
-      if(getShift(getVal(info.ds,st.id)).type==='work')st.skills.forEach(sk=>activeSkills.add(sk));
+      if(getShift(getVal(ds,st.id)).type==='work')st.skills.forEach(sk=>activeSkills.add(sk));
     });
     const miss=req.filter(t=>!activeSkills.has(t));
     if(miss.length)dayErr[d]=`不足業務: ${miss.join(', ')}`;
@@ -247,10 +286,16 @@ function checkRules(dates){
   const streak=Array.from({length:db.staff.length},()=>Array(28).fill(false));
   db.staff.forEach((st,r)=>{
     let cnt=0;
-    dates.forEach((info,d)=>{
-      if(getShift(getVal(info.ds,st.id)).type==='work'){
+    for(let pre=5;pre>=1;pre--){
+      if(getShift(getVal(addDays(dates[0],-pre),st.id)).type==='work')cnt++;
+      else cnt=0;
+    }
+    dates.forEach((ds,d)=>{
+      if(getShift(getVal(ds,st.id)).type==='work'){
         cnt++;
-        if(cnt>=6)for(let k=0;k<cnt;k++)streak[r][d-k]=true;
+        if(cnt>=6){
+          for(let k=0;k<cnt;k++)if(d-k>=0)streak[r][d-k]=true;
+        }
       }else cnt=0;
     });
   });
@@ -265,14 +310,15 @@ function render(){
   document.getElementById('btnMode').textContent=ui.edit?'編集中（終了）':'閲覧中（編集へ）';
   document.getElementById('btnView').textContent=ui.viewAll?'1週表示':'4週表示';
   document.getElementById('weekNav').style.visibility=ui.viewAll?'hidden':'visible';
-  document.getElementById('weekLabel').textContent=`第${ui.week+1}週`;
-  document.getElementById('brushLabel').textContent=ui.brush||'日勤(空白)';
+  const wStart=parseDate(dates[ui.week*7]),wEnd=parseDate(dates[ui.week*7+6]);
+  document.getElementById('weekLabel').textContent=`第${ui.week+1}週(${wStart.getMonth()+1}/${wStart.getDate()}~${wEnd.getMonth()+1}/${wEnd.getDate()})`;
+  document.getElementById('brushLabel').textContent=ui.brush||'空白';
 
   let html='<thead><tr><th class="col-name">氏名</th>';
   for(let d=start;d<end;d++){
-    const info=dates[d],err=dayErr[d];
-    const thCls=info.isCustomHol||info.dow===0?'th-sun':(info.dow===6?'th-sat':'');
-    html+=`<th class="col-day ${err?'warn-day':''} ${thCls}" data-d="${d}" data-err="${err}">${info.date.getMonth()+1}/${info.date.getDate()}${info.isCustomHol?'祝':''}<br>${DAYS[info.dow]}</th>`;
+    const ds=dates[d],dt=parseDate(ds),dow=dt.getDay(),hol=isHoliday(ds),err=dayErr[d];
+    const lbl=(d===start||dt.getDate()===1)?`${dt.getMonth()+1}/${dt.getDate()}`:`${dt.getDate()}`;
+    html+=`<th class="col-day ${err?'warn-day':''} ${hol?'th-hol':''}" data-d="${d}">${lbl}${db.holidays[ds]?'祝':''}<br>${DAYS[dow]}</th>`;
   }
   if(!ui.viewAll)html+='<th class="col-cnt">休</th>';
   html+='</tr></thead><tbody>';
@@ -281,38 +327,35 @@ function render(){
     html+=`<tr><td class="col-name" data-emp="${st.id}">${st.name}</td>`;
     let offCnt=0;
     for(let d=start;d<end;d++){
-      const info=dates[d];
-      const s=getShift(getVal(info.ds,st.id));
+      const s=getShift(getVal(dates[d],st.id));
       if(s.type==='off')offCnt++;
-      html+=`<td class="col-day ${s.cls} ${streak[r][d]?'streak':''}" data-r="${r}" data-d="${d}">${s.label}</td>`;
+      html+=`<td class="col-day ${s.cls} ${s.bold?'s-bold':''} ${streak[r][d]?'streak':''}" data-r="${r}" data-d="${d}">${s.label}</td>`;
     }
     if(!ui.viewAll)html+=`<td class="col-cnt ${offCnt<2?'warn-cnt':''}">${offCnt}</td>`;
     html+='</tr>';
   });
   document.getElementById('tbl').innerHTML=html+'</tbody>';
-  document.getElementById('menuGrid').innerHTML=db.shifts.map(s=>`<button type="button" class="${s.cls}" onclick="pickShift('${s.id}')">${s.label||'日勤(空白)'}</button>`).join('');
+  document.getElementById('menuGrid').innerHTML=db.shifts.map(s=>`<button type="button" class="${s.cls} ${s.bold?'s-bold':''}" onclick="pickShift('${s.id}')">${s.label||'空白'}</button>`).join('');
 }
 
 function updateCell(r,d){
   saveDB();
   const dates=getPeriodDates();
-  const st=db.staff[r],info=dates[d];
-  const s=getShift(getVal(info.ds,st.id));
+  const ds=dates[d],st=db.staff[r];
+  const s=getShift(getVal(ds,st.id));
   const td=tbl.querySelector(`td[data-r="${r}"][data-d="${d}"]`);
-  if(td){td.textContent=s.label;td.className=`col-day ${s.cls}`;}
+  if(td){td.textContent=s.label;td.className=`col-day ${s.cls} ${s.bold?'s-bold':''}`;}
   const{dayErr,streak}=checkRules(dates);
   tbl.querySelectorAll('td[data-r]').forEach(c=>c.classList.toggle('streak',streak[+c.dataset.r][+c.dataset.d]));
   const start=ui.viewAll?0:ui.week*7;
   tbl.querySelectorAll('thead th.col-day').forEach((th,idx)=>{
-    const err=dayErr[start+idx];
-    th.classList.toggle('warn-day',!!err);
-    th.dataset.err=err;
+    th.classList.toggle('warn-day',!!dayErr[start+idx]);
   });
   if(!ui.viewAll){
     const cntTd=tbl.querySelectorAll('tbody tr')[r]?.querySelector('.col-cnt');
     if(cntTd){
       let offCnt=0;
-      for(let i=start;i<start+7;i++)if(getShift(getVal(dates[i].ds,st.id)).type==='off')offCnt++;
+      for(let i=start;i<start+7;i++)if(getShift(getVal(dates[i],st.id)).type==='off')offCnt++;
       cntTd.textContent=offCnt;
       cntTd.classList.toggle('warn-cnt',offCnt<2);
     }
@@ -321,8 +364,7 @@ function updateCell(r,d){
 
 function handleTap(r,d){
   if(!ui.edit)return;
-  const dates=getPeriodDates();
-  const ds=dates[d].ds,empId=db.staff[r].id;
+  const ds=getPeriodDates()[d],empId=db.staff[r].id;
   const cur=getVal(ds,empId);
   const toggles=db.shifts.filter(s=>s.toggle).map(s=>s.id);
   if(cur!==ui.brush||!toggles.length){setVal(ds,empId,ui.brush);}
@@ -331,7 +373,7 @@ function handleTap(r,d){
     const next=toggles[(idx+1)%toggles.length];
     setVal(ds,empId,next);ui.brush=next;
   }
-  document.getElementById('brushLabel').textContent=ui.brush||'日勤(空白)';
+  document.getElementById('brushLabel').textContent=ui.brush||'空白';
   updateCell(r,d);
 }
 
@@ -340,7 +382,7 @@ tbl.addEventListener('pointerdown',e=>{
   const td=e.target.closest('td[data-r]');
   if(!td||!ui.edit)return;
   longPressed=false;moved=false;targetCell={r:+td.dataset.r,d:+td.dataset.d};
-  pressTimer=setTimeout(()=>{longPressed=true;document.getElementById('modalShift').classList.add('open');},400);
+  pressTimer=setTimeout(()=>{longPressed=true;document.getElementById('modal').classList.add('open');},400);
 });
 tbl.addEventListener('pointermove',()=>{moved=true;clearTimeout(pressTimer);});
 tbl.addEventListener('pointerup',()=>clearTimeout(pressTimer));
@@ -348,126 +390,259 @@ tbl.addEventListener('pointercancel',()=>clearTimeout(pressTimer));
 tbl.addEventListener('click',e=>{
   const th=e.target.closest('th[data-d]');
   if(th){
-    const d=+th.dataset.d,dates=getPeriodDates(),info=dates[d];
+    const d=+th.dataset.d,dates=getPeriodDates(),ds=dates[d];
     if(ui.edit){
-      if(db.holidays[info.ds])delete db.holidays[info.ds];
-      else db.holidays[info.ds]=true;
+      if(db.holidays[ds])delete db.holidays[ds];else db.holidays[ds]=true;
       saveDB();render();
     }else{
-      const msg=th.dataset.err?`【警告】${th.dataset.err}`:'不足業務はありません';
-      alert(`${info.date.getMonth()+1}/${info.date.getDate()}(${DAYS[info.dow]}) [${info.isWe?'土日祝':'平日'}]
-${msg}`);
+      const{dayErr}=checkRules(dates);
+      const dt=parseDate(ds);
+      const title=`${dt.getMonth()+1}/${dt.getDate()}(${DAYS[dt.getDay()]}) [${isHoliday(ds)?'土日祝ルール':'平日ルール'}]`;
+      alert(dayErr[d]?`${title}
+${dayErr[d]}`:`${title}
+すべての必須業務が満たされています。`);
     }
     return;
   }
   const nameTd=e.target.closest('td[data-emp]');
-  if(nameTd&&!ui.edit){
-    openStatModal(nameTd.dataset.emp);
-    return;
-  }
+  if(nameTd&&!ui.edit){openStat(nameTd.dataset.emp);return;}
   const td=e.target.closest('td[data-r]');
   if(td&&!longPressed&&!moved)handleTap(+td.dataset.r,+td.dataset.d);
 });
 
-function closeModal(id){document.getElementById(id).classList.remove('open');}
+function closeModal(){document.getElementById('modal').classList.remove('open');}
 function pickShift(id){
   if(targetCell){
-    const ds=getPeriodDates()[targetCell.d].ds;
-    setVal(ds,db.staff[targetCell.r].id,id);
-    ui.brush=id;
-    document.getElementById('brushLabel').textContent=id||'日勤(空白)';
+    const ds=getPeriodDates()[targetCell.d],empId=db.staff[targetCell.r].id;
+    setVal(ds,empId,id);ui.brush=id;
+    document.getElementById('brushLabel').textContent=id||'空白';
     updateCell(targetCell.r,targetCell.d);
   }
-  closeModal('modalShift');
+  closeModal();
 }
 
-function openStatModal(empId){
-  ui.statEmp=empId;
+function openStat(empId){
+  ui.statEmpId=empId;
   const st=db.staff.find(s=>s.id===empId);
-  document.getElementById('statTitle').textContent=`${st?st.name:''} の勤務集計`;
-  setStatMode('shift');
-  document.getElementById('modalStat').classList.add('open');
+  document.getElementById('statName').textContent=`${st?st.name:''} のシフト集計`;
+  setStatPeriod('shift');
+  document.getElementById('statModal').classList.add('open');
 }
-function setStatMode(mode){
-  ui.statMode=mode;
-  ['shift','month','year','custom'].forEach(m=>document.getElementById('stTab_'+m).classList.toggle('active',m===mode));
+function closeStat(){document.getElementById('statModal').classList.remove('open');}
+function setStatPeriod(p){
+  ui.statPeriod=p;
+  document.querySelectorAll('#statTabs button').forEach(b=>b.classList.toggle('active',b.dataset.p===p));
   const base=parseDate(db.meta.startDate);
-  let fStr='',tStr='';
-  if(mode==='shift'){
-    fStr=db.meta.startDate;
-    tStr=fmtDate(addDays(db.meta.startDate,27));
-  }else if(mode==='month'){
-    fStr=fmtDate(new Date(base.getFullYear(),base.getMonth(),1));
-    tStr=fmtDate(new Date(base.getFullYear(),base.getMonth()+1,0));
-  }else if(mode==='year'){
-    const fy=base.getMonth()>=3?base.getFullYear():base.getFullYear()-1;
-    fStr=`${fy}-04-01`;
-    tStr=`${fy+1}-03-31`;
+  let f='',t='';
+  if(p==='shift'){f=db.meta.startDate;t=addDays(f,27);}
+  else if(p==='month'){
+    f=fmtDate(new Date(base.getFullYear(),base.getMonth(),1));
+    t=fmtDate(new Date(base.getFullYear(),base.getMonth()+1,0));
+  }else if(p==='year'){
+    const fy=base.getMonth()<3?base.getFullYear()-1:base.getFullYear();
+    f=`${fy}-04-01`;t=`${fy+1}-03-31`;
   }else{
-    fStr=document.getElementById('stFrom').value||db.meta.startDate;
-    tStr=document.getElementById('stTo').value||fmtDate(addDays(db.meta.startDate,27));
+    f=document.getElementById('statFrom').value||db.meta.startDate;
+    t=document.getElementById('statTo').value||addDays(db.meta.startDate,27);
   }
-  document.getElementById('stFrom').value=fStr;
-  document.getElementById('stTo').value=tStr;
-  document.getElementById('statCustomRow').style.display=mode==='custom'?'flex':'none';
-  renderStat();
+  document.getElementById('statFrom').value=f;
+  document.getElementById('statTo').value=t;
+  document.getElementById('statCustom').style.display=(p==='custom')?'flex':'none';
+  calcStats();
 }
-function renderStat(){
-  const fStr=document.getElementById('stFrom').value;
-  const tStr=document.getElementById('stTo').value;
-  if(!fStr||!tStr||fStr>tStr){document.getElementById('statBody').innerHTML='期間を正しく指定してください';return;}
-  let cur=parseDate(fStr),end=parseDate(tStr);
-  let workTotal=0,offTotal=0,counts={};
+function calcStats(){
+  const f=document.getElementById('statFrom').value,t=document.getElementById('statTo').value;
+  if(!f||!t||f>t)return;
+  document.getElementById('statRangeLbl').textContent=`集計期間: ${f} 〜 ${t}`;
+  let cur=f,workTot=0,offTot=0;
+  const counts={};
   db.shifts.forEach(s=>counts[s.id]=0);
-  while(cur<=end){
-    const ds=fmtDate(cur);
-    const val=getVal(ds,ui.statEmp);
+  while(cur<=t){
+    const val=getVal(cur,ui.statEmpId);
     const s=getShift(val);
     counts[s.id]=(counts[s.id]||0)+1;
-    if(s.type==='work')workTotal++;else offTotal++;
-    cur.setDate(cur.getDate()+1);
+    if(s.type==='work')workTot++;else offTot++;
+    cur=addDays(cur,1);
   }
-  const details=db.shifts.filter(s=>counts[s.id]>0).map(s=>`${s.label||'日勤(空白)'}: <strong>${counts[s.id]}</strong>回`).join(' / ');
-  document.getElementById('statBody').innerHTML=`
-    <div>対象期間: ${fStr} 〜 ${tStr}</div>
-    <div style="font-size:15px;margin:6px 0">出勤合計: <strong>${workTotal}</strong>日 ／ 休日合計: <strong>${offTotal}</strong>日</div>
-    <div style="border-top:1px solid #cbd5e1;padding-top:6px">${details||'記録なし'}</div>
-  `;
+  let html=`<div><strong>出勤日合計: ${workTot}回</strong> ／ <strong>休日合計: ${offTot}回</strong></div><hr style="border:none;border-top:1px solid #cbd5e1;margin:6px 0">`;
+  db.shifts.forEach(s=>{
+    const lbl=s.label||'通常出勤(空白)';
+    html+=`<div>・${lbl}: <strong>${counts[s.id]||0}回</strong></div>`;
+  });
+  document.getElementById('statBody').innerHTML=html;
+}
+
+function printA4(){
+  const prevView=ui.viewAll;
+  ui.viewAll=true;
+  render();
+  setTimeout(()=>{
+    window.print();
+    ui.viewAll=prevView;
+    render();
+  },100);
+}
+
+function exportImage(isHighRes){
+  const dates=getPeriodDates();
+  const rows=db.staff.length;
+  const nameW=isHighRes?120:76;
+  const cellW=isHighRes?54:34;
+  const headH=isHighRes?56:36;
+  const rowH=isHighRes?44:28;
+  const pad=isHighRes?20:10;
+  const w=pad*2+nameW+cellW*28;
+  const h=pad*2+headH+rowH*rows;
+  const cv=document.createElement('canvas');
+  cv.width=w;cv.height=h;
+  const ctx=cv.getContext('2d');
+  ctx.fillStyle='#ffffff';
+  ctx.fillRect(0,0,w,h);
+  const fBase=isHighRes?18:11;
+  ctx.textAlign='center';
+  ctx.textBaseline='middle';
+
+  const colors={
+    '':{bg:'#ffffff',fg:'#222222'},
+    's-off':{bg:'#e2e8f0',fg:'#334155'},
+    's-hol':{bg:'#fce7f3',fg:'#be185d'},
+    's-work':{bg:'#dbeafe',fg:'#1e40af'},
+    's-sp':{bg:'#fef3c7',fg:'#92400e'}
+  };
+
+  ctx.fillStyle='#e2e8f0';
+  ctx.fillRect(pad,pad,nameW,headH);
+  ctx.strokeStyle='#94a3b8';
+  ctx.lineWidth=1;
+  ctx.strokeRect(pad,pad,nameW,headH);
+  ctx.fillStyle='#1e293b';
+  ctx.font=`bold ${fBase}px sans-serif`;
+  ctx.fillText('氏名',pad+nameW/2,pad+headH/2);
+
+  dates.forEach((ds,d)=>{
+    const x=pad+nameW+d*cellW,y=pad;
+    const dt=parseDate(ds),dow=dt.getDay(),hol=isHoliday(ds);
+    ctx.fillStyle='#f1f5f9';
+    ctx.fillRect(x,y,cellW,headH);
+    ctx.strokeRect(x,y,cellW,headH);
+    ctx.fillStyle=hol?'#dc2626':'#1e293b';
+    ctx.font=`bold ${Math.round(fBase*0.9)}px sans-serif`;
+    const dLbl=(d===0||dt.getDate()===1)?`${dt.getMonth()+1}/${dt.getDate()}`:`${dt.getDate()}`;
+    ctx.fillText(dLbl+(db.holidays[ds]?'祝':''),x+cellW/2,y+headH*0.33);
+    ctx.fillText(DAYS[dow],x+cellW/2,y+headH*0.72);
+  });
+
+  db.staff.forEach((st,r)=>{
+    const y=pad+headH+r*rowH;
+    ctx.fillStyle='#f8fafc';
+    ctx.fillRect(pad,y,nameW,rowH);
+    ctx.strokeRect(pad,y,nameW,rowH);
+    ctx.fillStyle='#1e293b';
+    ctx.font=`bold ${fBase}px sans-serif`;
+    ctx.fillText(st.name,pad+nameW/2,y+rowH/2);
+
+    dates.forEach((ds,d)=>{
+      const x=pad+nameW+d*cellW;
+      const s=getShift(getVal(ds,st.id));
+      const c=colors[s.cls]||colors[''];
+      ctx.fillStyle=c.bg;
+      ctx.fillRect(x,y,cellW,rowH);
+      ctx.strokeRect(x,y,cellW,rowH);
+      if(s.label){
+        ctx.fillStyle=c.fg;
+        ctx.font=`${s.bold?'bold ':'normal '}${fBase}px sans-serif`;
+        ctx.fillText(s.label,x+cellW/2,y+rowH/2);
+      }
+    });
+  });
+
+  const mime=isHighRes?'image/png':'image/jpeg';
+  const qual=isHighRes?1.0:0.82;
+  const dataUrl=cv.toDataURL(mime,qual);
+  const img=document.getElementById('previewImg');
+  img.src=dataUrl;
+  img.style.display='block';
+
+  if(isHighRes){
+    const a=document.createElement('a');
+    a.href=dataUrl;
+    a.download=`shift_print_${db.meta.startDate}.png`;
+    a.click();
+  }else{
+    cv.toBlob(async blob=>{
+      const file=new File([blob],`shift_${db.meta.startDate}.jpg`,{type:'image/jpeg'});
+      if(navigator.canShare&&navigator.canShare({files:[file]})){
+        try{await navigator.share({files:[file],title:'シフト表'});return;}catch(e){}
+      }
+      alert('下に画像を生成しました。画像を長押しして「写真に保存」または共有してください。');
+    },'image/jpeg',0.82);
+  }
+}
+
+function exportCSV(){
+  const dates=getPeriodDates();
+  const header=['氏名',...dates.map(ds=>{const dt=parseDate(ds);return `${dt.getMonth()+1}/${dt.getDate()}(${DAYS[dt.getDay()]})`;}),'出勤計','休日計'];
+  const lines=[header.join(',')];
+  db.staff.forEach(st=>{
+    let w=0,o=0;
+    const row=[`"${st.name.replace(/"/g,'""')}"`];
+    dates.forEach(ds=>{
+      const s=getShift(getVal(ds,st.id));
+      if(s.type==='work')w++;else o++;
+      row.push(`"${(s.label||'通常').replace(/"/g,'""')}"`);
+    });
+    row.push(w,o);
+    lines.push(row.join(','));
+  });
+  const bom=new Uint8Array([0xEF,0xBB,0xBF]);
+  const blob=new Blob([bom,lines.join('\r\n')],{type:'text/csv;charset=utf-8;'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=`shift_${db.meta.startDate}.csv`;
+  a.click();
 }
 
 function renderCfg(){
-  document.getElementById('cfgStart').value=db.meta.startDate;
+  document.getElementById('cfgStartDate').value=db.meta.startDate;
   document.getElementById('cfgTasks').innerHTML=db.tasks.map((t,i)=>`<div class="row"><strong style="flex:1">${t.name}</strong><label><input type="checkbox" ${t.wd?'checked':''} onchange="db.tasks[${i}].wd=this.checked;saveDB()">平日</label><label><input type="checkbox" ${t.we?'checked':''} onchange="db.tasks[${i}].we=this.checked;saveDB()">土日祝</label><button type="button" class="btn-del" onclick="db.tasks.splice(${i},1);saveDB();renderCfg()">削除</button></div>`).join('');
   document.getElementById('cfgStaff').innerHTML=db.staff.map((st,r)=>`<div style="border-bottom:1px solid #eee;padding:6px 0"><div class="row"><input value="${st.name}" onchange="db.staff[${r}].name=this.value;saveDB()" style="width:110px"><button type="button" class="btn-del" onclick="delStaff(${r})">削除</button></div><div class="skills-box">${db.tasks.map(t=>`<label><input type="checkbox" ${st.skills.includes(t.name)?'checked':''} onchange="toggleSkill(${r},'${t.name}',this.checked)">${t.name}</label>`).join('')}</div></div>`).join('');
-  document.getElementById('cfgShifts').innerHTML=db.shifts.map((s,i)=>`<div class="row"><span class="${s.cls}" style="padding:3px 6px;border-radius:4px;min-width:56px;text-align:center;border:1px solid #cbd5e1">${s.label||'日勤(空白)'}</span><span style="font-size:11px">(${s.type==='work'?'出勤':'休日'})</span><label style="margin-left:auto"><input type="checkbox" ${s.toggle?'checked':''} onchange="db.shifts[${i}].toggle=this.checked;saveDB()">トグル</label>${i>0?`<button type="button" class="btn-del" onclick="db.shifts.splice(${i},1);saveDB();renderCfg()">削除</button>`:''}</div>`).join('');
+  document.getElementById('cfgShifts').innerHTML=db.shifts.slice(1).map((s,idx)=>{const i=idx+1;return`<div class="row"><span class="${s.cls} ${s.bold?'s-bold':''}" style="padding:3px 6px;border-radius:4px;min-width:48px;text-align:center">${s.label}</span><span style="font-size:11px">(${s.type==='work'?'出勤':'休日'})</span><label><input type="checkbox" ${s.toggle?'checked':''} onchange="db.shifts[${i}].toggle=this.checked;saveDB()">トグル</label><label><input type="checkbox" ${s.bold?'checked':''} onchange="db.shifts[${i}].bold=this.checked;saveDB();renderCfg()">太字</label><button type="button" class="btn-del" onclick="db.shifts.splice(${i},1);saveDB();renderCfg()">削除</button></div>`;}).join('');
 }
 function changeStartDate(v){if(v){db.meta.startDate=v;saveDB();}}
 function addTask(){const v=document.getElementById('newTask').value.trim();if(v){db.tasks.push({name:v,wd:true,we:true});document.getElementById('newTask').value='';saveDB();renderCfg();}}
-function addStaff(){const v=document.getElementById('newStaff').value.trim();if(v){db.staff.push({id:'emp_'+Date.now(),name:v,skills:[]});document.getElementById('newStaff').value='';saveDB();renderCfg();}}
+function addStaff(){const v=document.getElementById('newStaff').value.trim();if(v){db.staff.push({id:`emp_${Date.now()}`,name:v,skills:[]});document.getElementById('newStaff').value='';saveDB();renderCfg();}}
 function delStaff(r){if(db.staff.length>1){db.staff.splice(r,1);saveDB();renderCfg();}}
 function toggleSkill(r,name,on){const sk=db.staff[r].skills;if(on&&!sk.includes(name))sk.push(name);if(!on)db.staff[r].skills=sk.filter(x=>x!==name);saveDB();}
-function addShift(){const l=document.getElementById('newShiftLbl').value.trim();if(l){db.shifts.push({id:l,label:l,type:document.getElementById('newShiftType').value,cls:document.getElementById('newShiftCls').value,toggle:false});document.getElementById('newShiftLbl').value='';saveDB();renderCfg();}}
+function addShift(){
+  const l=document.getElementById('newShiftLbl').value.trim();
+  if(l){
+    db.shifts.push({id:l,label:l,type:document.getElementById('newShiftType').value,cls:document.getElementById('newShiftCls').value,toggle:false,bold:document.getElementById('newShiftBold').checked});
+    document.getElementById('newShiftLbl').value='';
+    document.getElementById('newShiftBold').checked=false;
+    saveDB();renderCfg();
+  }
+}
 
 function exportBackup(){
   const blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'});
   const a=document.createElement('a');
   a.href=URL.createObjectURL(blob);
-  a.download=`shift_backup_${fmtDate(new Date())}.json`;
+  a.download=`shift_backup_${db.meta.startDate}.json`;
   a.click();
 }
-function importBackup(input){
-  const file=input.files[0];if(!file)return;
+function importBackup(inp){
+  const f=inp.files[0];if(!f)return;
   const reader=new FileReader();
   reader.onload=e=>{
     try{
       const data=JSON.parse(e.target.result);
-      if(!data.staff||!data.tasks||!data.shifts)throw new Error();
-      db=Object.assign({},DEF_DB,data);
-      saveDB();renderCfg();alert('引き継ぎデータを読み込みました');
-    }catch(err){alert('正しいバックアップファイルではありません');}
+      if(data&&data.meta&&data.staff&&data.shifts){
+        db=data;saveDB();alert('引き継ぎデータを読み込みました。');switchTab('Main');
+      }else alert('無効なデータ形式です。');
+    }catch(err){alert('読み込みに失敗しました。');}
   };
-  reader.readAsText(file);
-  input.value='';
+  reader.readAsText(f);
+  inp.value='';
 }
 
 function switchTab(t){
@@ -475,7 +650,7 @@ function switchTab(t){
   document.querySelectorAll('nav button').forEach(el=>el.classList.remove('active'));
   document.getElementById('view'+t).classList.add('active');
   document.getElementById('tab'+t).classList.add('active');
-  if(t==='Cfg')renderCfg();else render();
+  if(t==='Cfg')renderCfg();else if(t==='Main')render();
 }
 
 document.getElementById('btnMode').onclick=()=>{ui.edit=!ui.edit;render();};
@@ -483,8 +658,8 @@ document.getElementById('btnView').onclick=()=>{ui.viewAll=!ui.viewAll;render();
 document.getElementById('prevW').onclick=()=>{if(ui.week>0){ui.week--;render();}};
 document.getElementById('nextW').onclick=()=>{if(ui.week<3){ui.week++;render();}};
 document.getElementById('btnReset').onclick=()=>{
-  if(confirm('現在表示中の28日間のシフト入力をすべて日勤(空白)に戻しますか？')){
-    getPeriodDates().forEach(info=>delete db.records[info.ds]);
+  if(confirm('現在表示中の28日分のシフト入力のみクリアしますか？（過去の履歴や設定は残ります）')){
+    getPeriodDates().forEach(ds=>delete db.records[ds]);
     saveDB();render();
   }
 };
