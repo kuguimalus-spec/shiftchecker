@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
 <title>シフト管理</title>
 <link rel="manifest" href="./manifest.json">
-<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js');</script>
+<script>if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(function(){});}</script>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-html,body{margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,sans-serif;background:#f4f5f7;color:#222;user-select:none;-webkit-user-select:none}
+html,body{margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#f4f5f7;color:#222;user-select:none;-webkit-user-select:none}
 body{padding-bottom:64px}
 header{position:sticky;top:0;z-index:20;background:#1e293b;color:#fff;padding:8px;display:flex;gap:6px;align-items:center;justify-content:space-between}
 header.editing{background:#b91c1c}
@@ -19,55 +19,51 @@ header.editing .btn-mode{background:#fef08a;color:#713f12}
 .btn-sub{background:#334155;color:#fff}
 .btn-add{background:#2563eb;color:#fff}
 .btn-del{background:#ef4444;color:#fff;padding:4px 8px}
-.btn-full{width:100%;padding:12px;font-size:14px;margin-bottom:8px;background:#2563eb;color:#fff}
-.btn-full.sec-btn{background:#0f766e}
-.btn-full.dark-btn{background:#334155}
+.btn-full{width:100%;padding:12px;font-size:14px;margin-bottom:8px;text-align:center;display:block}
 .bar{background:#fff;padding:6px 10px;font-size:12px;border-bottom:1px solid #ddd;display:flex;justify-content:space-between;align-items:center}
 .wrap{overflow-x:auto;background:#fff;width:100%}
 table{border-collapse:collapse;width:100%;table-layout:fixed;font-size:11px}
 th,td{border:1px solid #cbd5e1;text-align:center;height:38px;padding:1px;overflow:hidden;white-space:nowrap}
 th{background:#f1f5f9;position:sticky;top:0;z-index:5}
 .col-name{width:64px;position:sticky;left:0;background:#f8fafc;z-index:6;font-weight:bold;text-align:left;padding-left:4px;cursor:pointer}
-th.col-name{z-index:10;background:#e2e8f0;cursor:default}
+th.col-name{z-index:10;background:#e2e8f0}
 .col-day{width:38px}
 .col-cnt{width:30px;background:#f8fafc;font-weight:bold}
 .th-hol{color:#dc2626}
 .warn-day{background:#fee2e2!important;box-shadow:inset 0 -3px 0 #dc2626}
 .warn-cnt{color:#dc2626;background:#fef2f2}
 .streak{box-shadow:inset 0 0 0 2px #ef4444}
-.bold-txt{font-weight:bold}
 .s-off{background:#e2e8f0;color:#475569}
 .s-hol{background:#fce7f3;color:#be185d}
 .s-work{background:#dbeafe;color:#1e40af}
 .s-sp{background:#fef3c7;color:#92400e}
+.bold-txt{font-weight:bold}
 .modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:50;align-items:flex-end;justify-content:center}
 .modal.open{display:flex}
 .sheet{background:#fff;width:100%;max-width:480px;border-radius:16px 16px 0 0;padding:16px 16px 40px;max-height:85vh;overflow-y:auto}
 .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
 .grid button{padding:10px 2px;border:1px solid #cbd5e1;font-size:12px}
 nav{position:fixed;bottom:0;left:0;right:0;height:52px;background:#fff;border-top:1px solid #cbd5e1;display:flex;z-index:30}
-nav button{flex:1;background:none;color:#64748b;border-radius:0;font-size:13px}
+nav button{flex:1;background:none;color:#64748b;border-radius:0;font-size:14px}
 nav button.active{color:#2563eb;border-top:3px solid #2563eb;background:#eff6ff}
 .sec{padding:12px;display:none}.sec.active{display:block}
+#viewMain.sec{padding:0}
 .card{background:#fff;border-radius:8px;padding:12px;margin-bottom:12px;border:1px solid #e2e8f0}
 .row{display:flex;gap:6px;align-items:center;margin-bottom:6px;flex-wrap:wrap}
 .skills-box{display:flex;flex-wrap:wrap;gap:6px;padding:4px 0}
 .skills-box label{font-size:12px;background:#f1f5f9;padding:3px 6px;border-radius:4px;display:flex;align-items:center;gap:3px}
-.stat-tabs{display:flex;gap:4px;margin:10px 0}
-.stat-tabs button{flex:1;padding:6px 2px;font-size:11px;background:#f1f5f9;color:#334155}
-.stat-tabs button.active{background:#2563eb;color:#fff}
-.stat-box{background:#f8fafc;border:1px solid #e2e8f0;border-radius:6px;padding:10px;font-size:13px;line-height:1.6}
-#previewArea{margin-top:10px;text-align:center}
-#previewArea img{max-width:100%;border:1px solid #cbd5e1;border-radius:6px}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.stat-box{background:#f8fafc;border:1px solid #e2e8f0;border-radius:6px;padding:8px;text-align:center}
 </style>
 </head>
 <body>
-<div id="viewMain" class="sec active" style="padding:0">
+
+<div id="viewMain" class="sec active">
   <header id="hdr">
     <button type="button" class="btn-mode" id="btnMode">閲覧中（編集へ）</button>
     <div>
       <button type="button" class="btn-sub" id="btnView">4週表示</button>
-      <button type="button" class="btn-sub" id="btnReset">今期クリア</button>
+      <button type="button" class="btn-sub" id="btnReset">クリア</button>
     </div>
   </header>
   <div class="bar">
@@ -76,7 +72,6 @@ nav button.active{color:#2563eb;border-top:3px solid #2563eb;background:#eff6ff}
       <span id="weekLabel" style="margin:0 6px;font-weight:bold">第1週</span>
       <button type="button" class="btn-sub" id="nextW">▶</button>
     </div>
-    <div id="periodLabel" style="font-weight:bold;color:#475569"></div>
     <div>選択: <strong id="brushLabel">週休</strong></div>
   </div>
   <div class="wrap"><table id="tbl"></table></div>
@@ -84,33 +79,33 @@ nav button.active{color:#2563eb;border-top:3px solid #2563eb;background:#eff6ff}
 
 <div id="viewOut" class="sec">
   <div class="card">
-    <strong>1. A4横向き プリント用出力（28日全体）</strong>
-    <p style="font-size:12px;color:#64748b;margin:6px 0">A4横向き比率の高精細画像を生成し、共有メニューから直接プリントやファイル保存ができます。</p>
-    <button type="button" class="btn-full" onclick="exportImage('a4')">A4横向き 印刷用画像を出力・共有</button>
+    <strong>1. A4横向き プリント用出力</strong>
+    <p style="font-size:12px;color:#475569;margin:6px 0">4週間（28日）×全社員のメイン表をA4横向き比率の高精細画像として出力します。共有メニューから「プリント」や「ファイルに保存」が可能です。</p>
+    <button type="button" class="btn-add btn-full" onclick="exportImage('a4')">A4横向き プリント用画像を出力</button>
   </div>
   <div class="card">
-    <strong>2. スマホ共有用 軽量画像（LINE・メール送信用）</strong>
-    <p style="font-size:12px;color:#64748b;margin:6px 0">縦持ちスマホでも全日程が読み取れる解像度で軽量JPEGを生成します。</p>
-    <button type="button" class="btn-full sec-btn" onclick="exportImage('mobile')">共有用 軽量画像を生成・送信</button>
-    <div id="previewArea"></div>
+    <strong>2. スマホ共有用 軽量画像</strong>
+    <p style="font-size:12px;color:#475569;margin:6px 0">縦持ちスマホ画面で全体が読める解像度・軽量容量のJPEG画像を生成し、LINEやメール等で共有できます。</p>
+    <button type="button" class="btn-add btn-full" onclick="exportImage('share')">スマホ共有用 軽量画像を出力</button>
   </div>
   <div class="card">
-    <strong>3. データ出力・担当者引き継ぎ</strong>
-    <p style="font-size:12px;color:#64748b;margin:6px 0">CSVは当期28日分、引き継ぎデータは設定・社員・全履歴を含みます。</p>
-    <button type="button" class="btn-full dark-btn" onclick="exportCSV()">CSVファイルを出力・共有</button>
-    <button type="button" class="btn-full dark-btn" onclick="exportJSON()">引き継ぎデータ(JSON)を出力・共有</button>
-    <div style="margin-top:8px">
-      <label style="font-size:12px;font-weight:bold;display:block;margin-bottom:4px">引き継ぎデータの読み込み（JSON選択）</label>
-      <input type="file" accept=".json,application/json" onchange="importJSON(event)" style="width:100%">
-    </div>
+    <strong>3. データ出力・引き継ぎ</strong>
+    <p style="font-size:12px;color:#475569;margin:6px 0">Excel用CSVの書き出し、および設定・全履歴をまとめた担当者引き継ぎ用ファイルの書き出し／読み込みを行います。</p>
+    <button type="button" class="btn-sub btn-full" onclick="exportCSV()">当期28日分をCSVで出力</button>
+    <button type="button" class="btn-sub btn-full" onclick="exportBackup()">引き継ぎデータ(JSON)を書き出し</button>
+    <label class="btn-sub btn-full" style="background:#475569;cursor:pointer">
+      引き継ぎデータ(JSON)を読み込む
+      <input type="file" accept=".json,application/json" style="display:none" onchange="importBackup(this)">
+    </label>
   </div>
 </div>
 
 <div id="viewCfg" class="sec">
   <div class="card">
-    <strong>0. シフト開始日（起点日・日曜始まり推奨）</strong>
+    <strong>0. シフト開始日（起点日・日曜始まり基準）</strong>
     <div class="row" style="margin-top:8px">
-      <input type="date" id="cfgStartDate" onchange="changeStartDate(this.value)" style="flex:1">
+      <input type="date" id="cfgStartDate" onchange="changeStartDate(this.value)">
+      <span style="font-size:12px;color:#64748b">※指定日から28日間を表示</span>
     </div>
   </div>
   <div class="card">
@@ -142,34 +137,34 @@ nav button.active{color:#2563eb;border-top:3px solid #2563eb;background:#eff6ff}
   </div>
 </div>
 
-<div id="modal" class="modal">
+<div id="modalShift" class="modal">
   <div class="sheet">
     <div style="display:flex;justify-content:space-between;align-items:center">
       <strong>勤務内容を選択</strong>
-      <button type="button" onclick="closeModal()">閉じる</button>
+      <button type="button" onclick="closeModal('modalShift')">閉じる</button>
     </div>
     <div class="grid" id="menuGrid"></div>
   </div>
 </div>
 
-<div id="statModal" class="modal">
+<div id="modalStat" class="modal">
   <div class="sheet">
     <div style="display:flex;justify-content:space-between;align-items:center">
-      <strong id="statTitle">シフト集計</strong>
-      <button type="button" onclick="closeStatModal()">閉じる</button>
+      <strong id="statTitle">社員集計</strong>
+      <button type="button" onclick="closeModal('modalStat')">閉じる</button>
     </div>
-    <div class="stat-tabs" id="statTabs">
-      <button type="button" data-p="shift" class="active" onclick="setStatPeriod('shift')">当シフト</button>
-      <button type="button" data-p="month" onclick="setStatPeriod('month')">当月内</button>
-      <button type="button" data-p="year" onclick="setStatPeriod('year')">年度内</button>
-      <button type="button" data-p="custom" onclick="setStatPeriod('custom')">任意期間</button>
+    <div class="row" style="margin-top:10px">
+      <button type="button" class="btn-sub" onclick="setStatMode('shift')">当シフト</button>
+      <button type="button" class="btn-sub" onclick="setStatMode('month')">当月内</button>
+      <button type="button" class="btn-sub" onclick="setStatMode('year')">年度内</button>
+      <button type="button" class="btn-sub" onclick="setStatMode('custom')">任意期間</button>
     </div>
-    <div id="customRange" class="row" style="display:none">
-      <input type="date" id="statFrom" onchange="calcStats()" style="flex:1">
+    <div id="statCustomRow" class="row" style="display:none;margin-top:6px">
+      <input type="date" id="statFrom" onchange="renderStat()">
       <span>〜</span>
-      <input type="date" id="statTo" onchange="calcStats()" style="flex:1">
+      <input type="date" id="statTo" onchange="renderStat()">
     </div>
-    <div id="statResult" class="stat-box"></div>
+    <div id="statBody"></div>
   </div>
 </div>
 
@@ -180,9 +175,8 @@ nav button.active{color:#2563eb;border-top:3px solid #2563eb;background:#eff6ff}
 </nav>
 
 <script>
-const DAYS=['日','月','火','水','木','金','土'];
-const DEF_TASKS=[{name:'締め',wd:true,we:true},{name:'レジ',wd:true,we:true},{name:'発注',wd:true,we:false}];
-const DEF_SHIFTS=[
+var DEF_TASKS=[{name:'締め',wd:true,we:true},{name:'レジ',wd:true,we:true},{name:'発注',wd:true,we:false}];
+var DEF_SHIFTS=[
   {id:'',label:'',type:'work',cls:'',toggle:true,bold:false},
   {id:'週休',label:'週休',type:'off',cls:'s-hol',toggle:true,bold:true},
   {id:'非番',label:'非番',type:'off',cls:'s-off',toggle:true,bold:true},
@@ -192,9 +186,11 @@ const DEF_SHIFTS=[
   {id:'10:00',label:'10:00',type:'work',cls:'s-sp',toggle:false,bold:false},
   {id:'11:30',label:'11:30',type:'work',cls:'s-sp',toggle:false,bold:false}
 ];
-const DEF_STAFF=Array.from({length:15},function(_,i){
-  return {id:'emp_'+(i+1),name:'社員'+String(i+1).padStart(2,'0'),skills:i<5?['締め','レジ']:['レジ']};
-});
+var DEF_STAFF=[];
+for(var i=0;i<15;i++){
+  DEF_STAFF.push({id:'emp_'+(i+1),name:'社員'+String(i+1).padStart(2,'0'),skills:i<5?['締め','レジ']:['レジ']});
+}
+var DAYS=['日','月','火','水','木','金','土'];
 
 function getDefaultSunday(){
   var d=new Date();
@@ -202,12 +198,11 @@ function getDefaultSunday(){
   return fmtDate(d);
 }
 function fmtDate(d){
-  var y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,'0'),day=String(d.getDate()).padStart(2,'0');
-  return y+'-'+m+'-'+day;
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 }
 function parseDate(s){
-  var p=s.split('-').map(Number);
-  return new Date(p[0],p[1]-1,p[2]);
+  var p=s.split('-');
+  return new Date(+p[0],+p[1]-1,+p[2]);
 }
 function addDays(s,n){
   var d=parseDate(s);
@@ -215,153 +210,171 @@ function addDays(s,n){
   return fmtDate(d);
 }
 
-function loadApp(){
+function loadStore(){
   try{
     var raw=localStorage.getItem('shift_app_v2');
     if(raw){
       var obj=JSON.parse(raw);
-      if(obj&&obj.shifts&&obj.shifts[0])obj.shifts[0].type='work';
-      return obj;
+      if(obj&&obj.staff&&obj.shifts&&obj.tasks)return obj;
     }
   }catch(e){}
   return {
-    meta:{version:2,startDate:getDefaultSunday()},
+    meta:{startDate:getDefaultSunday()},
     tasks:DEF_TASKS,
     shifts:DEF_SHIFTS,
     staff:DEF_STAFF,
     records:{},
-    holidays:[]
+    holidays:{}
   };
 }
-var app=loadApp();
-function saveApp(){
-  try{localStorage.setItem('shift_app_v2',JSON.stringify(app));}catch(e){}
+
+var db=loadStore();
+if(db.shifts&&db.shifts[0])db.shifts[0].type='work';
+
+function saveStore(){
+  try{localStorage.setItem('shift_app_v2',JSON.stringify(db));}catch(e){}
 }
 
-var ui={edit:false,viewAll:false,week:0,brush:'週休',statEmpId:null,statPeriod:'shift'};
+var state={edit:false,viewAll:false,week:0,brush:'週休',statEmpId:null,statMode:'shift'};
 var pressTimer=null,longPressed=false,targetCell=null,moved=false;
 
 function getShift(id){
-  for(var i=0;i<app.shifts.length;i++){
-    if(app.shifts[i].id===id)return app.shifts[i];
+  for(var i=0;i<db.shifts.length;i++){
+    if(db.shifts[i].id===id)return db.shifts[i];
   }
-  return app.shifts[0];
+  return db.shifts[0];
 }
-function getVal(dateStr,empId){
-  return (app.records[dateStr]&&app.records[dateStr][empId])||'';
+function getRec(dateStr,empId){
+  return (db.records[dateStr]&&db.records[dateStr][empId])||'';
 }
-function setVal(dateStr,empId,val){
-  if(!app.records[dateStr])app.records[dateStr]={};
-  if(val==='')delete app.records[dateStr][empId];
-  else app.records[dateStr][empId]=val;
+function setRec(dateStr,empId,val){
+  if(!db.records[dateStr])db.records[dateStr]={};
+  if(val==='')delete db.records[dateStr][empId];
+  else db.records[dateStr][empId]=val;
+}
+function getDates28(){
+  var arr=[];
+  for(var i=0;i<28;i++)arr.push(addDays(db.meta.startDate,i));
+  return arr;
 }
 function isHoliday(dateStr){
   var dow=parseDate(dateStr).getDay();
-  return (dow===0||dow===6||app.holidays.indexOf(dateStr)!==-1);
-}
-function get28Dates(){
-  return Array.from({length:28},function(_,i){return addDays(app.meta.startDate,i);});
+  return dow===0||dow===6||!!db.holidays[dateStr];
 }
 
 function checkRules(dates){
-  var dayErr=Array(28).fill('');
-  for(var d=0;d<28;d++){
-    var ds=dates[d],we=isHoliday(ds);
-    var req=app.tasks.filter(function(t){return we?t.we:t.wd;}).map(function(t){return t.name;});
-    var activeSkills={};
-    app.staff.forEach(function(st){
-      if(getShift(getVal(ds,st.id)).type==='work'){
-        st.skills.forEach(function(sk){activeSkills[sk]=true;});
-      }
-    });
-    var miss=req.filter(function(t){return !activeSkills[t];});
-    if(miss.length)dayErr[d]='不足業務: '+miss.join(', ');
-  }
-  var streak=Array.from({length:app.staff.length},function(){return Array(28).fill(false);});
-  app.staff.forEach(function(st,r){
-    var pre=0;
-    for(var p=1;p<=6;p++){
-      if(getShift(getVal(addDays(dates[0],-p),st.id)).type==='work')pre++;
-      else break;
+  var dayErr=[];
+  for(var d=0;d<dates.length;d++){
+    var dt=dates[d];
+    var we=isHoliday(dt);
+    var req=[];
+    for(var t=0;t<db.tasks.length;t++){
+      if(we?db.tasks[t].we:db.tasks[t].wd)req.push(db.tasks[t].name);
     }
-    var cnt=pre;
-    for(var d=0;d<28;d++){
-      if(getShift(getVal(dates[d],st.id)).type==='work'){
+    var active={};
+    for(var r=0;r<db.staff.length;r++){
+      var st=db.staff[r];
+      if(getShift(getRec(dt,st.id)).type==='work'){
+        for(var k=0;k<st.skills.length;k++)active[st.skills[k]]=true;
+      }
+    }
+    var miss=[];
+    for(var m=0;m<req.length;m++){
+      if(!active[req[m]])miss.push(req[m]);
+    }
+    dayErr.push(miss.length?'不足業務: '+miss.join(', '):'');
+  }
+  var streak=[];
+  for(var r2=0;r2<db.staff.length;r2++){
+    var row=new Array(dates.length).fill(false);
+    var cnt=0;
+    for(var d2=0;d2<dates.length;d2++){
+      if(getShift(getRec(dates[d2],db.staff[r2].id)).type==='work'){
         cnt++;
-        if(cnt>=6){
-          for(var k=0;k<cnt;k++)if(d-k>=0)streak[r][d-k]=true;
-        }
+        if(cnt>=6){for(var x=0;x<cnt;x++)row[d2-x]=true;}
       }else cnt=0;
     }
-  });
+    streak.push(row);
+  }
   return {dayErr:dayErr,streak:streak};
 }
 
 function render(){
-  var dates=get28Dates();
+  var dates=getDates28();
   var res=checkRules(dates);
   var dayErr=res.dayErr,streak=res.streak;
-  var start=ui.viewAll?0:ui.week*7,end=ui.viewAll?28:start+7;
-  document.getElementById('hdr').className=ui.edit?'editing':'';
-  document.getElementById('btnMode').textContent=ui.edit?'編集中（終了）':'閲覧中（編集へ）';
-  document.getElementById('btnView').textContent=ui.viewAll?'1週表示':'4週表示';
-  document.getElementById('weekNav').style.visibility=ui.viewAll?'hidden':'visible';
-  document.getElementById('weekLabel').textContent='第'+(ui.week+1)+'週';
-  document.getElementById('periodLabel').textContent=dates[0].slice(5).replace('-','/')+'〜'+dates[27].slice(5).replace('-','/');
-  document.getElementById('brushLabel').textContent=ui.brush||'空白(出勤)';
+  var start=state.viewAll?0:state.week*7;
+  var end=state.viewAll?28:start+7;
+
+  document.getElementById('hdr').className=state.edit?'editing':'';
+  document.getElementById('btnMode').textContent=state.edit?'編集中（終了）':'閲覧中（編集へ）';
+  document.getElementById('btnView').textContent=state.viewAll?'1週表示':'4週表示';
+  document.getElementById('weekNav').style.visibility=state.viewAll?'hidden':'visible';
+  var sD=parseDate(dates[start]),eD=parseDate(dates[end-1]);
+  document.getElementById('weekLabel').textContent='第'+(state.week+1)+'週('+(sD.getMonth()+1)+'/'+sD.getDate()+'~)';
+  document.getElementById('brushLabel').textContent=state.brush||'空白';
 
   var html='<thead><tr><th class="col-name">氏名</th>';
   for(var d=start;d<end;d++){
-    var ds=dates[d],dt=parseDate(ds),dow=dt.getDay(),hol=isHoliday(ds),isCustomHol=app.holidays.indexOf(ds)!==-1;
-    var err=dayErr[d];
-    html+='<th class="col-day '+(err?'warn-day':'')+' '+(hol?'th-hol':'')+'" data-d="'+d+'" data-ds="'+ds+'" data-err="'+err+'">'+(dt.getMonth()+1)+'/'+dt.getDate()+(isCustomHol?'祝':'')+'<br>'+DAYS[dow]+'</th>';
+    var dt=dates[d],p=parseDate(dt),dow=p.getDay(),hol=isHoliday(dt),err=dayErr[d];
+    var isCustomHol=!!db.holidays[dt];
+    html+='<th class="col-day '+(err?'warn-day':'')+' '+(hol?'th-hol':'')+'" data-dt="'+dt+'" data-idx="'+d+'">'+p.getDate()+(isCustomHol?'祝':'')+'<br>'+DAYS[dow]+'</th>';
   }
-  if(!ui.viewAll)html+='<th class="col-cnt">休</th>';
+  if(!state.viewAll)html+='<th class="col-cnt">休</th>';
   html+='</tr></thead><tbody>';
 
-  app.staff.forEach(function(st,r){
+  for(var r=0;r<db.staff.length;r++){
+    var st=db.staff[r];
     html+='<tr><td class="col-name" data-emp="'+st.id+'">'+st.name+'</td>';
     var offCnt=0;
-    for(var d=start;d<end;d++){
-      var ds=dates[d],s=getShift(getVal(ds,st.id));
+    for(var d2=start;d2<end;d2++){
+      var s=getShift(getRec(dates[d2],st.id));
       if(s.type==='off')offCnt++;
-      html+='<td class="col-day '+s.cls+' '+(s.bold?'bold-txt':'')+' '+(streak[r][d]?'streak':'')+'" data-r="'+r+'" data-d="'+d+'" data-ds="'+ds+'">'+s.label+'</td>';
+      html+='<td class="col-day '+s.cls+' '+(s.bold?'bold-txt':'')+' '+(streak[r][d2]?'streak':'')+'" data-r="'+r+'" data-d="'+d2+'">'+s.label+'</td>';
     }
-    if(!ui.viewAll)html+='<td class="col-cnt '+(offCnt<2?'warn-cnt':'')+'">'+offCnt+'</td>';
+    if(!state.viewAll)html+='<td class="col-cnt '+(offCnt<2?'warn-cnt':'')+'">'+offCnt+'</td>';
     html+='</tr>';
-  });
+  }
   document.getElementById('tbl').innerHTML=html+'</tbody>';
-  document.getElementById('menuGrid').innerHTML=app.shifts.map(function(s){
-    return '<button type="button" class="'+s.cls+' '+(s.bold?'bold-txt':'')+'" onclick="pickShift(\''+s.id+'\')">'+(s.label||'空白(出勤)')+'</button>';
-  }).join('');
+
+  var mHtml='';
+  for(var i=0;i<db.shifts.length;i++){
+    var sh=db.shifts[i];
+    mHtml+='<button type="button" class="'+sh.cls+' '+(sh.bold?'bold-txt':'')+'" onclick="pickShift(''+sh.id+'')">'+(sh.label||'空白')+'</button>';
+  }
+  document.getElementById('menuGrid').innerHTML=mHtml;
 }
 
-var tbl=document.getElementById('tbl');
 function updateCell(r,d){
-  saveApp();
-  var dates=get28Dates(),ds=dates[d],st=app.staff[r];
-  var s=getShift(getVal(ds,st.id));
+  saveStore();
+  var dates=getDates28();
+  var st=db.staff[r];
+  var s=getShift(getRec(dates[d],st.id));
+  var tbl=document.getElementById('tbl');
   var td=tbl.querySelector('td[data-r="'+r+'"][data-d="'+d+'"]');
   if(td){
     td.textContent=s.label;
     td.className='col-day '+s.cls+(s.bold?' bold-txt':'');
   }
   var res=checkRules(dates);
-  tbl.querySelectorAll('td[data-r]').forEach(function(c){
+  var cells=tbl.querySelectorAll('td[data-r]');
+  for(var i=0;i<cells.length;i++){
+    var c=cells[i];
     c.classList.toggle('streak',res.streak[+c.dataset.r][+c.dataset.d]);
-  });
-  var start=ui.viewAll?0:ui.week*7;
-  tbl.querySelectorAll('thead th.col-day').forEach(function(th,idx){
-    var err=res.dayErr[start+idx];
-    th.classList.toggle('warn-day',!!err);
-    th.dataset.err=err;
-  });
-  if(!ui.viewAll){
-    var trs=tbl.querySelectorAll('tbody tr');
-    var cntTd=trs[r]?trs[r].querySelector('.col-cnt'):null;
+  }
+  var start=state.viewAll?0:state.week*7;
+  var ths=tbl.querySelectorAll('thead th.col-day');
+  for(var j=0;j<ths.length;j++){
+    ths[j].classList.toggle('warn-day',!!res.dayErr[start+j]);
+  }
+  if(!state.viewAll){
+    var tr=tbl.querySelectorAll('tbody tr')[r];
+    var cntTd=tr?tr.querySelector('.col-cnt'):null;
     if(cntTd){
       var offCnt=0;
-      for(var i=start;i<start+7;i++)if(getShift(getVal(dates[i],st.id)).type==='off')offCnt++;
+      for(var k=start;k<start+7;k++){
+        if(getShift(getRec(dates[k],st.id)).type==='off')offCnt++;
+      }
       cntTd.textContent=offCnt;
       cntTd.classList.toggle('warn-cnt',offCnt<2);
     }
@@ -369,170 +382,157 @@ function updateCell(r,d){
 }
 
 function handleTap(r,d){
-  if(!ui.edit)return;
-  var ds=get28Dates()[d],empId=app.staff[r].id;
-  var cur=getVal(ds,empId);
-  var toggles=app.shifts.filter(function(s){return s.toggle;}).map(function(s){return s.id;});
-  if(cur!==ui.brush||!toggles.length){setVal(ds,empId,ui.brush);}
-  else{
-    var idx=toggles.indexOf(cur);
-    var next=toggles[(idx+1)%toggles.length];
-    setVal(ds,empId,next);
-    ui.brush=next;
+  if(!state.edit)return;
+  var dates=getDates28();
+  var dt=dates[d],empId=db.staff[r].id;
+  var cur=getRec(dt,empId);
+  var toggles=[];
+  for(var i=0;i<db.shifts.length;i++)if(db.shifts[i].toggle)toggles.push(db.shifts[i].id);
+  if(cur!==state.brush||!toggles.length){
+    setRec(dt,empId,state.brush);
+  }else{
+    var next=toggles[(toggles.indexOf(cur)+1)%toggles.length];
+    setRec(dt,empId,next);
+    state.brush=next;
   }
-  document.getElementById('brushLabel').textContent=ui.brush||'空白(出勤)';
+  document.getElementById('brushLabel').textContent=state.brush||'空白';
   updateCell(r,d);
 }
 
-tbl.addEventListener('pointerdown',function(e){
+var tblEl=document.getElementById('tbl');
+tblEl.addEventListener('pointerdown',function(e){
   var td=e.target.closest('td[data-r]');
-  if(!td||!ui.edit)return;
-  longPressed=false;moved=false;targetCell={r:+td.dataset.r,d:+td.dataset.d};
-  pressTimer=setTimeout(function(){longPressed=true;document.getElementById('modal').classList.add('open');},400);
+  if(!td||!state.edit)return;
+  longPressed=false;moved=false;
+  targetCell={r:+td.dataset.r,d:+td.dataset.d};
+  pressTimer=setTimeout(function(){
+    longPressed=true;
+    document.getElementById('modalShift').classList.add('open');
+  },400);
 });
-tbl.addEventListener('pointermove',function(){moved=true;clearTimeout(pressTimer);});
-tbl.addEventListener('pointerup',function(){clearTimeout(pressTimer);});
-tbl.addEventListener('pointercancel',function(){clearTimeout(pressTimer);});
-tbl.addEventListener('click',function(e){
-  var th=e.target.closest('th[data-d]');
+tblEl.addEventListener('pointermove',function(){moved=true;clearTimeout(pressTimer);});
+tblEl.addEventListener('pointerup',function(){clearTimeout(pressTimer);});
+tblEl.addEventListener('pointercancel',function(){clearTimeout(pressTimer);});
+tblEl.addEventListener('click',function(e){
+  var th=e.target.closest('th[data-dt]');
   if(th){
-    var ds=th.dataset.ds;
-    if(ui.edit){
-      var i=app.holidays.indexOf(ds);
-      if(i===-1)app.holidays.push(ds);else app.holidays.splice(i,1);
-      saveApp();render();
-    }else if(th.dataset.err){
-      alert(ds+'（'+(isHoliday(ds)?'土日祝':'平日')+'）\n'+th.dataset.err);
+    var dt=th.dataset.dt,idx=+th.dataset.idx;
+    if(state.edit){
+      if(db.holidays[dt])delete db.holidays[dt];
+      else db.holidays[dt]=true;
+      saveStore();render();
+    }else{
+      var dates=getDates28();
+      var err=checkRules(dates).dayErr[idx];
+      if(err)alert(dt+'（'+(isHoliday(dt)?'土日祝':'平日')+'）
+'+err);
     }
     return;
   }
   var nameTd=e.target.closest('td[data-emp]');
-  if(nameTd&&!ui.edit){openStatModal(nameTd.dataset.emp);return;}
+  if(nameTd&&!state.edit){
+    openStat(nameTd.dataset.emp);
+    return;
+  }
   var td=e.target.closest('td[data-r]');
-  if(td&&!longPressed&&!moved)handleTap(+td.dataset.r,+td.dataset.d);
+  if(td&&!longPressed&&!moved){
+    handleTap(+td.dataset.r,+td.dataset.d);
+  }
 });
 
-function closeModal(){document.getElementById('modal').classList.remove('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
 function pickShift(id){
   if(targetCell){
-    var ds=get28Dates()[targetCell.d],empId=app.staff[targetCell.r].id;
-    setVal(ds,empId,id);ui.brush=id;
-    document.getElementById('brushLabel').textContent=id||'空白(出勤)';
+    var dates=getDates28();
+    setRec(dates[targetCell.d],db.staff[targetCell.r].id,id);
+    state.brush=id;
+    document.getElementById('brushLabel').textContent=id||'空白';
     updateCell(targetCell.r,targetCell.d);
   }
-  closeModal();
+  closeModal('modalShift');
 }
 
-function openStatModal(empId){
-  ui.statEmpId=empId;
-  var st=app.staff.find(function(x){return x.id===empId;});
-  document.getElementById('statTitle').textContent=(st?st.name:'')+' のシフト集計';
-  setStatPeriod('shift');
-  document.getElementById('statModal').classList.add('open');
+function openStat(empId){
+  state.statEmpId=empId;
+  state.statMode='shift';
+  var dates=getDates28();
+  document.getElementById('statFrom').value=dates[0];
+  document.getElementById('statTo').value=dates[27];
+  document.getElementById('statCustomRow').style.display='none';
+  document.getElementById('modalStat').classList.add('open');
+  renderStat();
 }
-function closeStatModal(){document.getElementById('statModal').classList.remove('open');}
-function setStatPeriod(p){
-  ui.statPeriod=p;
-  document.querySelectorAll('#statTabs button').forEach(function(b){b.classList.toggle('active',b.dataset.p===p);});
-  document.getElementById('customRange').style.display=p==='custom'?'flex':'none';
-  var base=parseDate(app.meta.startDate),y=base.getFullYear(),m=base.getMonth();
-  var from='',to='';
-  if(p==='shift'){from=app.meta.startDate;to=addDays(from,27);}
-  else if(p==='month'){from=fmtDate(new Date(y,m,1));to=fmtDate(new Date(y,m+1,0));}
-  else if(p==='year'){var fy=m>=3?y:y-1;from=fy+'-04-01';to=(fy+1)+'-03-31';}
-  else{
-    if(!document.getElementById('statFrom').value){
-      document.getElementById('statFrom').value=app.meta.startDate;
-      document.getElementById('statTo').value=addDays(app.meta.startDate,27);
+function setStatMode(m){
+  state.statMode=m;
+  document.getElementById('statCustomRow').style.display=(m==='custom')?'flex':'none';
+  renderStat();
+}
+function renderStat(){
+  var emp=null;
+  for(var i=0;i<db.staff.length;i++)if(db.staff[i].id===state.statEmpId)emp=db.staff[i];
+  if(!emp)return;
+  document.getElementById('statTitle').textContent=emp.name+' の勤務集計';
+  var base=parseDate(db.meta.startDate);
+  var fStr,tStr;
+  if(state.statMode==='shift'){
+    fStr=db.meta.startDate;tStr=addDays(fStr,27);
+  }else if(state.statMode==='month'){
+    var y=base.getFullYear(),m=base.getMonth();
+    fStr=fmtDate(new Date(y,m,1));tStr=fmtDate(new Date(y,m+1,0));
+  }else if(state.statMode==='year'){
+    var fy=(base.getMonth()>=3)?base.getFullYear():base.getFullYear()-1;
+    fStr=fy+'-04-01';tStr=(fy+1)+'-03-31';
+  }else{
+    fStr=document.getElementById('statFrom').value||db.meta.startDate;
+    tStr=document.getElementById('statTo').value||fStr;
+  }
+  var workCnt=0,offCnt=0,counts={};
+  var cur=parseDate(fStr),end=parseDate(tStr);
+  if(cur<=end){
+    var guard=0;
+    while(cur<=end&&guard<400){
+      var ds=fmtDate(cur);
+      var sh=getShift(getRec(ds,emp.id));
+      var lbl=sh.label||'通常出勤(空白)';
+      counts[lbl]=(counts[lbl]||0)+1;
+      if(sh.type==='off')offCnt++;else workCnt++;
+      cur.setDate(cur.getDate()+1);
+      guard++;
     }
-    calcStats();return;
   }
-  document.getElementById('statFrom').value=from;
-  document.getElementById('statTo').value=to;
-  calcStats();
-}
-function calcStats(){
-  var from=document.getElementById('statFrom').value,to=document.getElementById('statTo').value;
-  if(!from||!to||from>to){document.getElementById('statResult').innerHTML='期間を正しく指定してください';return;}
-  var cur=parseDate(from),end=parseDate(to);
-  var workTotal=0,offTotal=0,counts={};
-  app.shifts.forEach(function(s){counts[s.id]=0;});
-  while(cur<=end){
-    var ds=fmtDate(cur),val=getVal(ds,ui.statEmpId),s=getShift(val);
-    counts[s.id]=(counts[s.id]||0)+1;
-    if(s.type==='work')workTotal++;else offTotal++;
-    cur.setDate(cur.getDate()+1);
+  var h='<div style="font-size:12px;color:#64748b;margin-top:6px">集計期間: '+fStr+' 〜 '+tStr+'</div>';
+  h+='<div class="stat-grid"><div class="stat-box">出勤合計<br><strong style="font-size:18px;color:#1e40af">'+workCnt+'日</strong></div><div class="stat-box">休日合計<br><strong style="font-size:18px;color:#be185d">'+offCnt+'日</strong></div></div>';
+  h+='<div style="font-size:13px;line-height:1.8">';
+  for(var k in counts){
+    h+='<div style="display:flex;justify-content:space-between;border-bottom:1px solid #f1f5f9"><span>'+k+'</span><strong>'+counts[k]+'回</strong></div>';
   }
-  var details=app.shifts.map(function(s){
-    var lbl=s.label||'通常出勤(空白)';
-    return lbl+': <strong>'+(counts[s.id]||0)+'回</strong>';
-  }).join(' ／ ');
-  document.getElementById('statResult').innerHTML='<div>対象期間: <strong>'+from+' 〜 '+to+'</strong></div><div style="margin:6px 0;font-size:15px">出勤日合計: <strong style="color:#1e40af">'+workTotal+'日</strong> ／ 休日合計: <strong style="color:#be185d">'+offTotal+'日</strong></div><div style="border-top:1px solid #cbd5e1;padding-top:6px;font-size:12px">'+details+'</div>';
+  h+='</div>';
+  document.getElementById('statBody').innerHTML=h;
 }
 
-function buildSheetCanvas(isA4){
-  var dates=get28Dates();
-  var W=isA4?2480:1120;
-  var pad=isA4?40:16;
-  var nameW=isA4?180:96;
-  var colW=Math.floor((W-pad*2-nameW)/28);
-  var headH=isA4?74:44;
-  var rowH=isA4?Math.min(54,Math.floor((1754-pad*2-headH-50)/Math.max(1,app.staff.length))):32;
-  var H=pad*2+50+headH+rowH*app.staff.length;
-  var cvs=document.createElement('canvas');
-  cvs.width=W;cvs.height=H;
-  var ctx=cvs.getContext('2d');
-  ctx.fillStyle='#ffffff';ctx.fillRect(0,0,W,H);
-
-  ctx.fillStyle='#1e293b';
-  ctx.font='bold '+(isA4?32:18)+'px sans-serif';
-  ctx.textAlign='left';ctx.textBaseline='middle';
-  ctx.fillText('勤務シフト表（'+dates[0]+' 〜 '+dates[27]+'）',pad,pad+22);
-
-  var y0=pad+50;
-  ctx.textAlign='center';
-  ctx.fillStyle='#e2e8f0';ctx.fillRect(pad,y0,nameW,headH);
-  ctx.strokeStyle='#94a3b8';ctx.lineWidth=isA4?2:1;ctx.strokeRect(pad,y0,nameW,headH);
-  ctx.fillStyle='#1e293b';ctx.font='bold '+(isA4?22:12)+'px sans-serif';
-  ctx.fillText('氏名',pad+nameW/2,y0+headH/2);
-
-  for(var d=0;d<28;d++){
-    var x=pad+nameW+d*colW,ds=dates[d],dt=parseDate(ds),hol=isHoliday(ds);
-    ctx.fillStyle=hol?'#fee2e2':'#f1f5f9';
-    ctx.fillRect(x,y0,colW,headH);
-    ctx.strokeRect(x,y0,colW,headH);
-    ctx.fillStyle=hol?'#dc2626':'#1e293b';
-    ctx.font='bold '+(isA4?18:10)+'px sans-serif';
-    ctx.fillText((dt.getMonth()+1)+'/'+dt.getDate(),x+colW/2,y0+headH*0.34);
-    ctx.fillText(DAYS[dt.getDay()],x+colW/2,y0+headH*0.72);
-  }
-
-  var bgMap={'':'#ffffff','s-off':'#e2e8f0','s-hol':'#fce7f3','s-work':'#dbeafe','s-sp':'#fef3c7'};
-  var fgMap={'':'#222222','s-off':'#475569','s-hol':'#be185d','s-work':'#1e40af','s-sp':'#92400e'};
-
-  app.staff.forEach(function(st,r){
-    var y=y0+headH+r*rowH;
-    ctx.fillStyle='#f8fafc';ctx.fillRect(pad,y,nameW,rowH);
-    ctx.strokeRect(pad,y,nameW,rowH);
-    ctx.fillStyle='#1e293b';ctx.textAlign='left';
-    ctx.font='bold '+(isA4?21:12)+'px sans-serif';
-    ctx.fillText(st.name,pad+8,y+rowH/2);
-
-    ctx.textAlign='center';
-    for(var d=0;d<28;d++){
-      var x=pad+nameW+d*colW,s=getShift(getVal(dates[d],st.id));
-      ctx.fillStyle=bgMap[s.cls]||'#ffffff';
-      ctx.fillRect(x,y,colW,rowH);
-      ctx.strokeRect(x,y,colW,rowH);
-      if(s.label){
-        ctx.fillStyle=fgMap[s.cls]||'#222222';
-        ctx.font=(s.bold?'bold ':'')+(isA4?18:10)+'px sans-serif';
-        ctx.fillText(s.label,x+colW/2,y+rowH/2);
-      }
-    }
-  });
-  return cvs;
+function renderCfg(){
+  document.getElementById('cfgStartDate').value=db.meta.startDate;
+  document.getElementById('cfgTasks').innerHTML=db.tasks.map(function(t,i){
+    return '<div class="row"><strong style="flex:1">'+t.name+'</strong><label><input type="checkbox" '+(t.wd?'checked':'')+' onchange="db.tasks['+i+'].wd=this.checked;saveStore()">平日</label><label><input type="checkbox" '+(t.we?'checked':'')+' onchange="db.tasks['+i+'].we=this.checked;saveStore()">土日祝</label><button type="button" class="btn-del" onclick="db.tasks.splice('+i+',1);saveStore();renderCfg()">削除</button></div>';
+  }).join('');
+  document.getElementById('cfgStaff').innerHTML=db.staff.map(function(st,r){
+    var skHtml=db.tasks.map(function(t){
+      var chk=st.skills.indexOf(t.name)>=0?'checked':'';
+      return '<label><input type="checkbox" '+chk+' onchange="toggleSkill('+r+',''+t.name+'',this.checked)">'+t.name+'</label>';
+    }).join('');
+    return '<div style="border-bottom:1px solid #eee;padding:6px 0"><div class="row"><input value="'+st.name+'" onchange="db.staff['+r+'].name=this.value;saveStore()" style="width:120px"><button type="button" class="btn-del" onclick="delStaff('+r+')">削除</button></div><div class="skills-box">'+skHtml+'</div></div>';
+  }).join('');
+  document.getElementById('cfgShifts').innerHTML=db.shifts.slice(1).map(function(s,idx){
+    var i=idx+1;
+    return '<div class="row"><span class="'+s.cls+' '+(s.bold?'bold-txt':'')+'" style="padding:3px 6px;border-radius:4px;min-width:48px;text-align:center">'+s.label+'</span><span style="font-size:11px">('+(s.type==='work'?'出勤':'休日')+')</span><label style="margin-left:auto"><input type="checkbox" '+(s.toggle?'checked':'')+' onchange="db.shifts['+i+'].toggle=this.checked;saveStore()">トグル</label><label><input type="checkbox" '+(s.bold?'checked':'')+' onchange="db.shifts['+i+'].bold=this.checked;saveStore();renderCfg()">太字</label><button type="button" class="btn-del" onclick="db.shifts.splice('+i+',1);saveStore();renderCfg()">削除</button></div>';
+  }).join('');
 }
+function changeStartDate(v){if(v){db.meta.startDate=v;saveStore();}}
+function addTask(){var v=document.getElementById('newTask').value.trim();if(v){db.tasks.push({name:v,wd:true,we:true});document.getElementById('newTask').value='';saveStore();renderCfg();}}
+function addStaff(){var v=document.getElementById('newStaff').value.trim();if(v){db.staff.push({id:'emp_'+Date.now(),name:v,skills:[]});document.getElementById('newStaff').value='';saveStore();renderCfg();}}
+function delStaff(r){if(db.staff.length>1){db.staff.splice(r,1);saveStore();renderCfg();}}
+function toggleSkill(r,name,on){var sk=db.staff[r].skills;if(on&&sk.indexOf(name)<0)sk.push(name);if(!on)db.staff[r].skills=sk.filter(function(x){return x!==name;});saveStore();}
+function addShift(){var l=document.getElementById('newShiftLbl').value.trim();if(l){db.shifts.push({id:l,label:l,type:document.getElementById('newShiftType').value,cls:document.getElementById('newShiftCls').value,toggle:false,bold:document.getElementById('newShiftBold').checked});document.getElementById('newShiftLbl').value='';saveStore();renderCfg();}}
 
 function deliverFile(blob,filename,title){
   var file=null;
@@ -549,97 +549,123 @@ function deliverFile(blob,filename,title){
 }
 
 function exportImage(mode){
+  var dates=getDates28();
   var isA4=(mode==='a4');
-  var cvs=buildSheetCanvas(isA4);
-  var mime=isA4?'image/png':'image/jpeg';
-  var quality=isA4?1.0:0.82;
-  var fname=(isA4?'shift_A4_':'shift_share_')+app.meta.startDate+(isA4?'.png':'.jpg');
-  if(!isA4){
-    document.getElementById('previewArea').innerHTML='<p style="font-size:11px;color:#64748b">長押し保存もできます</p><img src="'+cvs.toDataURL(mime,quality)+'">';
+  var W=isA4?2480:1120;
+  var pad=isA4?40:16;
+  var nameW=isA4?180:90;
+  var colW=(W-pad*2-nameW)/28;
+  var headH=isA4?80:44;
+  var rowH=isA4?Math.min(86,Math.floor((1754-pad*2-headH)/Math.max(1,db.staff.length))):34;
+  var H=pad*2+headH+rowH*db.staff.length;
+
+  var cvs=document.createElement('canvas');
+  cvs.width=W;cvs.height=H;
+  var ctx=cvs.getContext('2d');
+  ctx.fillStyle='#ffffff';ctx.fillRect(0,0,W,H);
+
+  var bgMap={'':'#ffffff','s-off':'#e2e8f0','s-hol':'#fce7f3','s-work':'#dbeafe','s-sp':'#fef3c7'};
+  var fgMap={'':'#222222','s-off':'#475569','s-hol':'#be185d','s-work':'#1e40af','s-sp':'#92400e'};
+
+  ctx.strokeStyle='#94a3b8';ctx.lineWidth=isA4?2:1;
+  ctx.textAlign='center';ctx.textBaseline='middle';
+
+  ctx.fillStyle='#e2e8f0';ctx.fillRect(pad,pad,nameW,headH);
+  ctx.strokeRect(pad,pad,nameW,headH);
+  ctx.fillStyle='#1e293b';ctx.font='bold '+(isA4?24:13)+'px sans-serif';
+  ctx.fillText('氏名',pad+nameW/2,pad+headH/2);
+
+  for(var d=0;d<28;d++){
+    var x=pad+nameW+d*colW,p=parseDate(dates[d]),hol=isHoliday(dates[d]);
+    ctx.fillStyle=hol?'#ffe4e6':'#f1f5f9';
+    ctx.fillRect(x,pad,colW,headH);ctx.strokeRect(x,pad,colW,headH);
+    ctx.fillStyle=hol?'#dc2626':'#1e293b';
+    ctx.font='bold '+(isA4?20:11)+'px sans-serif';
+    ctx.fillText(String(p.getDate()),x+colW/2,pad+headH*0.35);
+    ctx.fillText(DAYS[p.getDay()],x+colW/2,pad+headH*0.72);
   }
+
+  for(var r=0;r<db.staff.length;r++){
+    var y=pad+headH+r*rowH,st=db.staff[r];
+    ctx.fillStyle='#f8fafc';ctx.fillRect(pad,y,nameW,rowH);ctx.strokeRect(pad,y,nameW,rowH);
+    ctx.fillStyle='#1e293b';ctx.font='bold '+(isA4?22:12)+'px sans-serif';
+    ctx.fillText(st.name,pad+nameW/2,y+rowH/2,nameW-8);
+
+    for(var d2=0;d2<28;d2++){
+      var x2=pad+nameW+d2*colW;
+      var sh=getShift(getRec(dates[d2],st.id));
+      ctx.fillStyle=bgMap[sh.cls]||'#ffffff';
+      ctx.fillRect(x2,y,colW,rowH);ctx.strokeRect(x2,y,colW,rowH);
+      if(sh.label){
+        ctx.fillStyle=fgMap[sh.cls]||'#222222';
+        ctx.font=(sh.bold?'bold ':'')+(isA4?20:11)+'px sans-serif';
+        ctx.fillText(sh.label,x2+colW/2,y+rowH/2,colW-4);
+      }
+    }
+  }
+
+  var mime=isA4?'image/png':'image/jpeg';
+  var ext=isA4?'png':'jpg';
   cvs.toBlob(function(blob){
-    if(blob)deliverFile(blob,fname,'シフト表');
-  },mime,quality);
+    if(blob)deliverFile(blob,'shift_'+db.meta.startDate+'_'+mode+'.'+ext,'シフト表');
+  },mime,0.85);
 }
 
 function exportCSV(){
-  var dates=get28Dates();
-  var lines=[['氏名'].concat(dates.map(function(ds){var dt=parseDate(ds);return (dt.getMonth()+1)+'/'+dt.getDate()+'('+DAYS[dt.getDay()]+')';})).join(',')];
-  app.staff.forEach(function(st){
-    var row=[st.name].concat(dates.map(function(ds){return getShift(getVal(ds,st.id)).label;}));
+  var dates=getDates28();
+  var lines=[['氏名'].concat(dates).join(',')];
+  for(var r=0;r<db.staff.length;r++){
+    var st=db.staff[r];
+    var row=[st.name];
+    for(var d=0;d<28;d++)row.push(getRec(dates[d],st.id));
     lines.push(row.join(','));
-  });
-  var blob=new Blob(['\uFEFF'+lines.join('\n')],{type:'text/csv;charset=utf-8;'});
-  deliverFile(blob,'shift_'+app.meta.startDate+'.csv','シフトCSV');
-}
-
-function exportJSON(){
-  var blob=new Blob([JSON.stringify(app,null,2)],{type:'application/json'});
-  deliverFile(blob,'shift_backup_'+app.meta.startDate+'.json','シフト引き継ぎデータ');
-}
-
-function importJSON(e){
-  var f=e.target.files[0];if(!f)return;
-  var reader=new FileReader();
-  reader.onload=function(){
-    try{
-      var obj=JSON.parse(reader.result);
-      if(!obj.staff||!obj.tasks||!obj.shifts)throw new Error();
-      if(obj.shifts[0])obj.shifts[0].type='work';
-      app=obj;saveApp();alert('引き継ぎデータを読み込みました');switchTab('Main');
-    }catch(err){alert('ファイルの形式が正しくありません');}
-  };
-  reader.readAsText(f);
-}
-
-function renderCfg(){
-  document.getElementById('cfgStartDate').value=app.meta.startDate;
-  document.getElementById('cfgTasks').innerHTML=app.tasks.map(function(t,i){
-    return '<div class="row"><strong style="flex:1">'+t.name+'</strong><label><input type="checkbox" '+(t.wd?'checked':'')+' onchange="app.tasks['+i+'].wd=this.checked;saveApp()">平日</label><label><input type="checkbox" '+(t.we?'checked':'')+' onchange="app.tasks['+i+'].we=this.checked;saveApp()">土日祝</label><button type="button" class="btn-del" onclick="app.tasks.splice('+i+',1);saveApp();renderCfg()">削除</button></div>';
-  }).join('');
-  document.getElementById('cfgStaff').innerHTML=app.staff.map(function(st,r){
-    var boxes=app.tasks.map(function(t){
-      return '<label><input type="checkbox" '+(st.skills.indexOf(t.name)!==-1?'checked':'')+' onchange="toggleSkill('+r+',\''+t.name+'\',this.checked)">'+t.name+'</label>';
-    }).join('');
-    return '<div style="border-bottom:1px solid #eee;padding:6px 0"><div class="row"><input value="'+st.name+'" onchange="app.staff['+r+'].name=this.value;saveApp()" style="width:110px"><button type="button" class="btn-del" onclick="delStaff('+r+')">削除</button></div><div class="skills-box">'+boxes+'</div></div>';
-  }).join('');
-  document.getElementById('cfgShifts').innerHTML=app.shifts.slice(1).map(function(s,idx){
-    var i=idx+1;
-    return '<div class="row"><span class="'+s.cls+' '+(s.bold?'bold-txt':'')+'" style="padding:3px 6px;border-radius:4px;min-width:48px;text-align:center">'+s.label+'</span><span style="font-size:11px">('+(s.type==='work'?'出勤':'休日')+')</span><label style="margin-left:auto"><input type="checkbox" '+(s.toggle?'checked':'')+' onchange="app.shifts['+i+'].toggle=this.checked;saveApp()">トグル</label><label><input type="checkbox" '+(s.bold?'checked':'')+' onchange="app.shifts['+i+'].bold=this.checked;saveApp();renderCfg()">太字</label><button type="button" class="btn-del" onclick="app.shifts.splice('+i+',1);saveApp();renderCfg()">削除</button></div>';
-  }).join('');
-}
-function changeStartDate(v){if(v){app.meta.startDate=v;saveApp();}}
-function addTask(){var v=document.getElementById('newTask').value.trim();if(v){app.tasks.push({name:v,wd:true,we:true});document.getElementById('newTask').value='';saveApp();renderCfg();}}
-function addStaff(){var v=document.getElementById('newStaff').value.trim();if(v){app.staff.push({id:'emp_'+Date.now(),name:v,skills:[]});document.getElementById('newStaff').value='';saveApp();renderCfg();}}
-function delStaff(r){if(app.staff.length>1){app.staff.splice(r,1);saveApp();renderCfg();}}
-function toggleSkill(r,name,on){var sk=app.staff[r].skills;if(on&&sk.indexOf(name)===-1)sk.push(name);if(!on)app.staff[r].skills=sk.filter(function(x){return x!==name;});saveApp();}
-function addShift(){
-  var l=document.getElementById('newShiftLbl').value.trim();
-  if(l){
-    app.shifts.push({id:l,label:l,type:document.getElementById('newShiftType').value,cls:document.getElementById('newShiftCls').value,toggle:false,bold:document.getElementById('newShiftBold').checked});
-    document.getElementById('newShiftLbl').value='';
-    document.getElementById('newShiftBold').checked=false;
-    saveApp();renderCfg();
   }
+  var blob=new Blob(['﻿'+lines.join('
+')],{type:'text/csv;charset=utf-8'});
+  deliverFile(blob,'shift_'+db.meta.startDate+'.csv','シフトCSV');
+}
+
+function exportBackup(){
+  var blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'});
+  deliverFile(blob,'shift_backup_'+db.meta.startDate+'.json','シフト引き継ぎデータ');
+}
+
+function importBackup(inp){
+  var f=inp.files&&inp.files[0];
+  if(!f)return;
+  var rd=new FileReader();
+  rd.onload=function(){
+    try{
+      var obj=JSON.parse(rd.result);
+      if(obj&&obj.staff&&obj.shifts&&obj.tasks){
+        db=obj;saveStore();alert('引き継ぎデータを読み込みました');switchTab('Main');
+      }else alert('形式が正しくありません');
+    }catch(e){alert('読み込みに失敗しました');}
+  };
+  rd.readAsText(f);
+  inp.value='';
 }
 
 function switchTab(t){
-  document.querySelectorAll('.sec').forEach(function(el){el.classList.remove('active');});
-  document.querySelectorAll('nav button').forEach(function(el){el.classList.remove('active');});
+  var secs=document.querySelectorAll('.sec');
+  for(var i=0;i<secs.length;i++)secs[i].classList.remove('active');
+  var btns=document.querySelectorAll('nav button');
+  for(var j=0;j<btns.length;j++)btns[j].classList.remove('active');
   document.getElementById('view'+t).classList.add('active');
   document.getElementById('tab'+t).classList.add('active');
   if(t==='Cfg')renderCfg();
   if(t==='Main')render();
 }
 
-document.getElementById('btnMode').onclick=function(){ui.edit=!ui.edit;render();};
-document.getElementById('btnView').onclick=function(){ui.viewAll=!ui.viewAll;render();};
-document.getElementById('prevW').onclick=function(){if(ui.week>0){ui.week--;render();}};
-document.getElementById('nextW').onclick=function(){if(ui.week<3){ui.week++;render();}};
+document.getElementById('btnMode').onclick=function(){state.edit=!state.edit;render();};
+document.getElementById('btnView').onclick=function(){state.viewAll=!state.viewAll;render();};
+document.getElementById('prevW').onclick=function(){if(state.week>0){state.week--;render();}};
+document.getElementById('nextW').onclick=function(){if(state.week<3){state.week++;render();}};
 document.getElementById('btnReset').onclick=function(){
-  if(confirm('現在表示中の28日分のシフト入力のみクリアしますか？')){
-    get28Dates().forEach(function(ds){delete app.records[ds];});
-    saveApp();render();
+  if(confirm('現在表示中の28日分のシフト入力をクリアしますか？')){
+    var dates=getDates28();
+    for(var i=0;i<28;i++)delete db.records[dates[i]];
+    saveStore();render();
   }
 };
 document.addEventListener('gesturestart',function(e){e.preventDefault();},{passive:false});
