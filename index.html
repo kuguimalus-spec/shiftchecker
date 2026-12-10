@@ -16,13 +16,15 @@ if ('serviceWorker' in navigator) {
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 html,body{margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,sans-serif;background:#f4f5f7;color:#222;user-select:none;-webkit-user-select:none}
 body{padding-bottom:64px}
-header{position:sticky;top:0;z-index:20;background:#1e293b;color:#fff;padding:8px;display:flex;gap:6px;align-items:center;justify-content:space-between}
+header{position:sticky;top:0;z-index:20;background:#1e293b;color:#fff;padding:8px;display:flex;gap:4px;align-items:center;justify-content:space-between}
 header.editing{background:#b91c1c}
 button,select,input{font-size:13px;border-radius:6px;border:1px solid #cbd5e1;padding:6px 8px}
 button{border:none;font-weight:bold;cursor:pointer}
-.btn-mode{background:#fff;color:#1e293b}
+.btn-mode{background:#fff;color:#1e293b;padding:6px 7px;font-size:12px}
 header.editing .btn-mode{background:#fef08a;color:#713f12}
-.btn-sub{background:#334155;color:#fff}
+.btn-sub{background:#334155;color:#fff;padding:6px 7px;font-size:12px}
+.btn-auto{background:#059669;color:#fff;padding:6px 7px;font-size:12px;display:none}
+header.editing .btn-auto{display:inline-block}
 .btn-add{background:#2563eb;color:#fff}
 .btn-del{background:#ef4444;color:#fff;padding:4px 8px}
 .btn-ord{background:#64748b;color:#fff;padding:4px 7px;font-size:12px}
@@ -80,7 +82,8 @@ nav button.active{color:#2563eb;border-top:3px solid #2563eb;background:#eff6ff}
 <div id="viewMain" class="sec active">
   <header id="hdr">
     <button type="button" class="btn-mode" id="btnMode">閲覧中（編集へ）</button>
-    <div>
+    <div style="display:flex;gap:4px;align-items:center">
+      <button type="button" class="btn-auto" id="btnAuto">自動割り当て</button>
       <button type="button" class="btn-sub" id="btnView">4週表示</button>
       <button type="button" class="btn-sub" id="btnReset">今期クリア</button>
     </div>
@@ -413,6 +416,124 @@ function checkRules(dates) {
     streak.push(row);
   }
   return { dayErr: dayErr, streak: streak };
+}
+
+function autoAssignHolidays() {
+  if (!ui.edit) return;
+  var scopeLabel = ui.viewAll ? '4週間分（全28日）' : ('第' + (ui.week + 1) + '週（7日間）');
+  if (!confirm('表示中の' + scopeLabel + 'について、空白マスに「週休」「非番」を自動割り当てしますか？\n（※すでに入力済みのマスは変更されません）')) return;
+
+  var dates = getPeriodDates();
+  var weekIndices = ui.viewAll ? [0, 1, 2, 3] : [ui.week];
+  var assignedCnt = 0;
+
+  for (var wi = 0; wi < weekIndices.length; wi++) {
+    var w = weekIndices[wi];
+    var wStart = w * 7;
+
+    var tasksToAssign = [];
+    for (var r = 0; r < store.staff.length; r++) {
+      var st = store.staff[r];
+      var hasShukyu = false;
+      var hasHiban = false;
+      var blanks = 0;
+      for (var d = 0; d < 7; d++) {
+        var val = getVal(dates[wStart + d], st.id);
+        if (val === '週休') hasShukyu = true;
+        else if (val === '非番') hasHiban = true;
+        else if (val === '') blanks++;
+      }
+      var needed = [];
+      if (!hasShukyu) needed.push('週休');
+      if (!hasHiban) needed.push('非番');
+      if (needed.length && blanks > 0) {
+        tasksToAssign.push({ r: r, st: st, needed: needed, blanks: blanks });
+      }
+    }
+
+    tasksToAssign.sort(function(a, b) {
+      return a.blanks - b.blanks;
+    });
+
+    for (var ti = 0; ti < tasksToAssign.length; ti++) {
+      var item = tasksToAssign[ti];
+      var empId = item.st.id;
+
+      for (var ni = 0; ni < item.needed.length; ni++) {
+        var shiftCode = item.needed[ni];
+        var bestDayOffset = -1;
+        var bestScore = -1e12;
+
+        for (var d2 = 0; d2 < 7; d2++) {
+          var dayIdx = wStart + d2;
+          var ds = dates[dayIdx];
+          if (getVal(ds, empId) !== '') continue;
+
+          var ws = getDayWorkStat(ds);
+          var surplusAfter = ws.diff - 1;
+
+          var we = isHolidayDate(ds);
+          var reqTasks = [];
+          for (var tk = 0; tk < store.tasks.length; tk++) {
+            if (we ? store.tasks[tk].we : store.tasks[tk].wd) reqTasks.push(store.tasks[tk].name);
+          }
+          var skillPenalty = 0;
+          for (var rk = 0; rk < reqTasks.length; rk++) {
+            var tName = reqTasks[rk];
+            if (item.st.skills.indexOf(tName) !== -1) {
+              var otherCapable = 0;
+              for (var r3 = 0; r3 < store.staff.length; r3++) {
+                if (r3 === item.r) continue;
+                var st3 = store.staff[r3];
+                if (getShift(getVal(ds, st3.id)).type === 'work' && st3.skills.indexOf(tName) !== -1) {
+                  otherCapable++;
+                }
+              }
+              if (otherCapable === 0) skillPenalty += 10000;
+              else if (otherCapable === 1) skillPenalty += 200;
+            }
+          }
+
+          var streakBefore = 1;
+          for (var b = 1; b <= 10; b++) {
+            if (getShift(getVal(addDays(ds, -b), empId)).type === 'work') streakBefore++;
+            else break;
+          }
+          for (var f = 1; f <= 10; f++) {
+            if (getShift(getVal(addDays(ds, f), empId)).type === 'work') streakBefore++;
+            else break;
+          }
+          var streakBonus = streakBefore >= 6 ? 5000 : (streakBefore === 5 ? 800 : 0);
+
+          var adjOff = 0;
+          if (getShift(getVal(addDays(ds, -1), empId)).type === 'off') adjOff++;
+          if (getShift(getVal(addDays(ds, 1), empId)).type === 'off') adjOff++;
+          var adjBonus = (adjOff === 0) ? 150 : 0;
+
+          var score = 0;
+          if (surplusAfter >= 0) {
+            score = 1000000 + surplusAfter * 1000 - skillPenalty + streakBonus + adjBonus;
+          } else {
+            score = surplusAfter * 50000 - skillPenalty + streakBonus + adjBonus;
+          }
+
+          if (score > bestScore) {
+            bestScore = score;
+            bestDayOffset = d2;
+          }
+        }
+
+        if (bestDayOffset !== -1) {
+          setVal(dates[wStart + bestDayOffset], empId, shiftCode);
+          assignedCnt++;
+        }
+      }
+    }
+  }
+
+  saveStore();
+  render();
+  alert('自動割り当てが完了しました（割り当て数: ' + assignedCnt + 'マス）');
 }
 
 function render() {
@@ -956,6 +1077,7 @@ function switchTab(t) {
 }
 
 document.getElementById('btnMode').onclick = function() { ui.edit = !ui.edit; render(); };
+document.getElementById('btnAuto').onclick = autoAssignHolidays;
 document.getElementById('btnView').onclick = function() { ui.viewAll = !ui.viewAll; render(); };
 document.getElementById('prevW').onclick = function() { if (ui.week > 0) { ui.week--; render(); } };
 document.getElementById('nextW').onclick = function() { if (ui.week < 3) { ui.week++; render(); } };
