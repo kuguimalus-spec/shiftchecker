@@ -25,8 +25,8 @@ header.editing .btn-mode{background:#fef08a;color:#713f12}
 .btn-sub{background:#334155;color:#fff}
 .btn-add{background:#2563eb;color:#fff}
 .btn-del{background:#ef4444;color:#fff;padding:4px 8px}
-.btn-move{background:#e2e8f0;color:#334155;padding:4px 8px}
-.btn-move:disabled{opacity:0.35;cursor:default}
+.btn-ord{background:#64748b;color:#fff;padding:4px 7px;font-size:12px}
+.btn-ord:disabled{opacity:.35;cursor:default}
 .btn-out{width:100%;padding:12px;font-size:14px;background:#2563eb;color:#fff;margin-bottom:8px}
 .btn-out.sub{background:#0f766e}
 .btn-out.gray{background:#475569}
@@ -37,6 +37,10 @@ th,td{border:1px solid #cbd5e1;text-align:center;height:38px;padding:1px;overflo
 th{background:#f1f5f9;position:sticky;top:0;z-index:5}
 .col-name{width:64px;position:sticky;left:0;background:#f8fafc;z-index:6;font-weight:bold;text-align:left;padding-left:4px}
 th.col-name{z-index:10;background:#e2e8f0}
+tfoot td{position:sticky;bottom:0;z-index:5;background:#f1f5f9;font-weight:bold;font-size:10px;letter-spacing:-0.3px;height:34px}
+tfoot td.col-name{z-index:10;background:#e2e8f0;color:#1e293b;font-size:11px;letter-spacing:0}
+.cnt-ok{background:#dcfce7!important;color:#15803d!important}
+.cnt-ng{background:#fee2e2!important;color:#b91c1c!important}
 .col-day{width:38px}
 .col-cnt{width:30px;background:#f8fafc;font-weight:bold}
 .th-hol{color:#dc2626}
@@ -62,6 +66,9 @@ nav button.active{color:#2563eb;border-top:3px solid #2563eb;background:#eff6ff}
 .row{display:flex;gap:6px;align-items:center;margin-bottom:6px;flex-wrap:wrap}
 .skills-box{display:flex;flex-wrap:wrap;gap:6px;padding:4px 0}
 .skills-box label{font-size:12px;background:#f1f5f9;padding:3px 6px;border-radius:4px;display:flex;align-items:center;gap:3px}
+.req-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+.req-item{background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;padding:6px 4px;text-align:center;font-size:12px}
+.req-item input{width:52px;text-align:center;padding:4px;margin-top:4px;font-weight:bold}
 .stat-tabs{display:flex;gap:4px;margin:10px 0}
 .stat-tabs button{flex:1;background:#e2e8f0;color:#334155;font-size:12px;padding:6px 4px}
 .stat-tabs button.active{background:#2563eb;color:#fff}
@@ -113,7 +120,12 @@ nav button.active{color:#2563eb;border-top:3px solid #2563eb;background:#eff6ff}
     </div>
   </div>
   <div class="card">
-    <strong>1. 業務マスタ（平日/土日祝の分類設定）</strong>
+    <strong>1. 曜日別の必要出勤人数（日〜土・祝日）</strong>
+    <div id="cfgReqStaff" class="req-grid"></div>
+    <div style="font-size:11px;color:#64748b;margin-top:6px">※祝日フラグを付けた日は「祝」の人数を基準に過不足を判定します。</div>
+  </div>
+  <div class="card">
+    <strong>2. 業務マスタ（平日/土日祝の分類設定）</strong>
     <div id="cfgTasks" style="margin-top:8px"></div>
     <div class="row" style="margin-top:8px">
       <input id="newTask" placeholder="業務名(例:締め)" style="flex:1">
@@ -121,7 +133,7 @@ nav button.active{color:#2563eb;border-top:3px solid #2563eb;background:#eff6ff}
     </div>
   </div>
   <div class="card">
-    <strong>2. 社員マスタ（名前・並び順・担当可能業務）</strong>
+    <strong>3. 社員マスタ（名前・並び順・担当可能業務）</strong>
     <div id="cfgStaff" style="margin-top:8px"></div>
     <div class="row" style="margin-top:8px">
       <input id="newStaff" placeholder="社員名" style="flex:1">
@@ -129,7 +141,7 @@ nav button.active{color:#2563eb;border-top:3px solid #2563eb;background:#eff6ff}
     </div>
   </div>
   <div class="card">
-    <strong>3. シフト種別（トグル対象・太字・色分け）</strong>
+    <strong>4. シフト種別（トグル対象・太字・色分け）</strong>
     <div id="cfgShifts" style="margin-top:8px"></div>
     <div class="row" style="margin-top:8px">
       <input id="newShiftLbl" placeholder="表示(例:10:00)" style="width:90px">
@@ -140,7 +152,7 @@ nav button.active{color:#2563eb;border-top:3px solid #2563eb;background:#eff6ff}
     </div>
   </div>
   <div class="card">
-    <strong>4. 担当者引き継ぎ・データ初期化</strong>
+    <strong>5. 担当者引き継ぎ・データ初期化</strong>
     <div class="row" style="margin-top:8px">
       <button type="button" class="btn-add" onclick="exportJSON()">引き継ぎ書き出し</button>
       <label class="btn-sub" style="padding:6px 10px;border-radius:6px;cursor:pointer;font-weight:bold">引き継ぎ読み込み<input type="file" accept=".json" style="display:none" onchange="importJSON(this)"></label>
@@ -228,9 +240,21 @@ function normalizeTasks(tasks) {
   }
 }
 
+function normalizeReqStaff(req) {
+  var def = [10, 10, 10, 10, 10, 10, 10, 10];
+  if (!Array.isArray(req)) return def;
+  var out = [];
+  for (var i = 0; i < 8; i++) {
+    var v = Number(req[i]);
+    out.push(isFinite(v) && v >= 0 ? Math.floor(v) : 10);
+  }
+  return out;
+}
+
 function getDefaultStore() {
   return {
     meta: { version: 2, startDate: getDefaultSunday() },
+    reqStaff: [10, 10, 10, 10, 10, 10, 10, 10],
     tasks: [
       { name: '締め(平日)', wd: true, we: false },
       { name: '締め(土日祝)', wd: false, we: true },
@@ -268,6 +292,7 @@ function loadStore() {
     var parsed = JSON.parse(raw);
     if (!parsed || typeof parsed !== 'object') return def;
     if (!parsed.meta || !parsed.meta.startDate) parsed.meta = def.meta;
+    parsed.reqStaff = normalizeReqStaff(parsed.reqStaff);
     if (!Array.isArray(parsed.tasks)) parsed.tasks = def.tasks;
     normalizeTasks(parsed.tasks);
     if (!Array.isArray(parsed.shifts) || !parsed.shifts.length) parsed.shifts = def.shifts;
@@ -315,6 +340,24 @@ function getPeriodDates() {
 function isHolidayDate(dateStr) {
   var dow = parseDate(dateStr).getDay();
   return dow === 0 || dow === 6 || !!store.holidays[dateStr];
+}
+
+function getDayWorkStat(dateStr) {
+  var workCnt = 0;
+  for (var r = 0; r < store.staff.length; r++) {
+    if (getShift(getVal(dateStr, store.staff[r].id)).type === 'work') workCnt++;
+  }
+  var idx = store.holidays[dateStr] ? 7 : parseDate(dateStr).getDay();
+  var req = (store.reqStaff && typeof store.reqStaff[idx] === 'number') ? store.reqStaff[idx] : 10;
+  var diff = workCnt - req;
+  var diffStr = diff === 0 ? '±0' : (diff > 0 ? '+' + diff : String(diff));
+  return {
+    workCnt: workCnt,
+    req: req,
+    diff: diff,
+    text: workCnt + '(' + diffStr + ')',
+    ok: diff >= 0
+  };
 }
 
 function checkRules(dates) {
@@ -408,7 +451,14 @@ function render() {
     }
     html += '</tr>';
   }
-  document.getElementById('tbl').innerHTML = html + '</tbody>';
+  html += '</tbody><tfoot><tr><td class="col-name">出勤計</td>';
+  for (var d3 = start; d3 < end; d3++) {
+    var ws = getDayWorkStat(dates[d3]);
+    html += '<td class="col-day ' + (ws.ok ? 'cnt-ok' : 'cnt-ng') + '" data-fday="' + d3 + '">' + ws.text + '</td>';
+  }
+  if (!ui.viewAll) html += '<td class="col-cnt">-</td>';
+  html += '</tr></tfoot>';
+  document.getElementById('tbl').innerHTML = html;
 
   var mHtml = '';
   for (var i = 0; i < store.shifts.length; i++) {
@@ -441,6 +491,12 @@ function updateCell(r, d) {
     var err = res.dayErr[start + j];
     ths[j].classList.toggle('warn-day', !!err);
     ths[j].dataset.err = err;
+  }
+  var ftd = tbl.querySelector('tfoot td[data-fday="' + d + '"]');
+  if (ftd) {
+    var ws = getDayWorkStat(ds);
+    ftd.textContent = ws.text;
+    ftd.className = 'col-day ' + (ws.ok ? 'cnt-ok' : 'cnt-ng');
   }
   if (!ui.viewAll) {
     var tr = tbl.querySelectorAll('tbody tr')[r];
@@ -726,6 +782,7 @@ function importJSON(input) {
     try {
       var obj = JSON.parse(e.target.result);
       if (!obj.staff || !obj.shifts || !obj.records) throw new Error('invalid');
+      obj.reqStaff = normalizeReqStaff(obj.reqStaff);
       if (Array.isArray(obj.tasks)) normalizeTasks(obj.tasks);
       store = obj;
       saveStore();
@@ -746,18 +803,31 @@ function setTaskType(i, isWeekend) {
   saveStore();
 }
 
+function setReqStaff(idx, val) {
+  var n = Number(val);
+  store.reqStaff[idx] = isFinite(n) && n >= 0 ? Math.floor(n) : 0;
+  saveStore();
+}
+
 function moveStaff(r, dir) {
-  var target = r + dir;
-  if (target < 0 || target >= store.staff.length) return;
-  var temp = store.staff[r];
-  store.staff[r] = store.staff[target];
-  store.staff[target] = temp;
+  var to = r + dir;
+  if (to < 0 || to >= store.staff.length) return;
+  var tmp = store.staff[r];
+  store.staff[r] = store.staff[to];
+  store.staff[to] = tmp;
   saveStore();
   renderCfg();
 }
 
 function renderCfg() {
   document.getElementById('cfgStartDate').value = store.meta.startDate;
+  var reqLabels = ['日', '月', '火', '水', '木', '金', '土', '祝'];
+  document.getElementById('cfgReqStaff').innerHTML = reqLabels.map(function(lbl, idx) {
+    var isHol = (idx === 0 || idx === 6 || idx === 7);
+    return '<div class="req-item"><div style="font-weight:bold;' + (isHol ? 'color:#dc2626' : '') + '">' + lbl + '</div>' +
+      '<input type="number" min="0" max="99" value="' + store.reqStaff[idx] + '" onchange="setReqStaff(' + idx + ',this.value)"></div>';
+  }).join('');
+
   document.getElementById('cfgTasks').innerHTML = store.tasks.map(function(t, i) {
     return '<div class="row"><strong style="flex:1">' + t.name + '</strong>' +
       '<label><input type="radio" name="task_type_' + i + '" ' + (t.wd ? 'checked' : '') + ' onchange="setTaskType(' + i + ',false)">平日</label>' +
@@ -770,13 +840,11 @@ function renderCfg() {
       var chk = st.skills.indexOf(t.name) !== -1 ? 'checked' : '';
       return '<label><input type="checkbox" ' + chk + ' onchange="toggleSkill(' + r + ',\'' + t.name + '\',this.checked)">' + t.name + '</label>';
     }).join('');
-    var upDisabled = r === 0 ? 'disabled' : '';
-    var downDisabled = r === store.staff.length - 1 ? 'disabled' : '';
     return '<div style="border-bottom:1px solid #eee;padding:6px 0"><div class="row">' +
       '<input value="' + st.name + '" onchange="store.staff[' + r + '].name=this.value;saveStore()" style="width:110px">' +
-      '<button type="button" class="btn-move" ' + upDisabled + ' onclick="moveStaff(' + r + ',-1)">↑</button>' +
-      '<button type="button" class="btn-move" ' + downDisabled + ' onclick="moveStaff(' + r + ',1)">↓</button>' +
-      '<button type="button" class="btn-del" onclick="delStaff(' + r + ')">削除</button></div>' +
+      '<button type="button" class="btn-ord" onclick="moveStaff(' + r + ',-1)" ' + (r === 0 ? 'disabled' : '') + '>↑</button>' +
+      '<button type="button" class="btn-ord" onclick="moveStaff(' + r + ',1)" ' + (r === store.staff.length - 1 ? 'disabled' : '') + '>↓</button>' +
+      '<button type="button" class="btn-del" style="margin-left:auto" onclick="delStaff(' + r + ')">削除</button></div>' +
       '<div class="skills-box">' + skHtml + '</div></div>';
   }).join('');
 
