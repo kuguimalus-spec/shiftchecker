@@ -68,7 +68,7 @@ nav button.active{color:#2563eb;border-top:3px solid #2563eb;background:#eff6ff}
 .skills-box label{font-size:12px;background:#f1f5f9;padding:3px 6px;border-radius:4px;display:flex;align-items:center;gap:3px}
 .req-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
 .req-item{background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;padding:6px 4px;text-align:center;font-size:12px}
-.req-item input{width:52px;text-align:center;padding:4px;margin-top:4px;font-weight:bold}
+.req-item select{width:100%;max-width:64px;text-align:center;padding:5px 4px;margin-top:4px;font-weight:bold;background:#fff}
 .stat-tabs{display:flex;gap:4px;margin:10px 0}
 .stat-tabs button{flex:1;background:#e2e8f0;color:#334155;font-size:12px;padding:6px 4px}
 .stat-tabs button.active{background:#2563eb;color:#fff}
@@ -122,7 +122,7 @@ nav button.active{color:#2563eb;border-top:3px solid #2563eb;background:#eff6ff}
   <div class="card">
     <strong>1. 曜日別の必要出勤人数（日〜土・祝日）</strong>
     <div id="cfgReqStaff" class="req-grid"></div>
-    <div style="font-size:11px;color:#64748b;margin-top:6px">※祝日フラグを付けた日は「祝」の人数を基準に過不足を判定します。</div>
+    <div style="font-size:11px;color:#64748b;margin-top:6px">※選択肢の上限は現在の登録社員数（<span id="cfgStaffCnt"></span>名）に自動連動します。祝日フラグを付けた日は「祝」の人数を基準に判定します。</div>
   </div>
   <div class="card">
     <strong>2. 業務マスタ（平日/土日祝の分類設定）</strong>
@@ -240,13 +240,18 @@ function normalizeTasks(tasks) {
   }
 }
 
-function normalizeReqStaff(req) {
-  var def = [10, 10, 10, 10, 10, 10, 10, 10];
+function normalizeReqStaff(req, maxStaff) {
+  var cap = (typeof maxStaff === 'number' && maxStaff >= 0) ? maxStaff : 15;
+  var defVal = Math.min(10, cap);
+  var def = [defVal, defVal, defVal, defVal, defVal, defVal, defVal, defVal];
   if (!Array.isArray(req)) return def;
   var out = [];
   for (var i = 0; i < 8; i++) {
     var v = Number(req[i]);
-    out.push(isFinite(v) && v >= 0 ? Math.floor(v) : 10);
+    if (!isFinite(v) || v < 0) v = defVal;
+    v = Math.floor(v);
+    if (v > cap) v = cap;
+    out.push(v);
   }
   return out;
 }
@@ -292,11 +297,11 @@ function loadStore() {
     var parsed = JSON.parse(raw);
     if (!parsed || typeof parsed !== 'object') return def;
     if (!parsed.meta || !parsed.meta.startDate) parsed.meta = def.meta;
-    parsed.reqStaff = normalizeReqStaff(parsed.reqStaff);
+    if (!Array.isArray(parsed.staff) || !parsed.staff.length) parsed.staff = def.staff;
+    parsed.reqStaff = normalizeReqStaff(parsed.reqStaff, parsed.staff.length);
     if (!Array.isArray(parsed.tasks)) parsed.tasks = def.tasks;
     normalizeTasks(parsed.tasks);
     if (!Array.isArray(parsed.shifts) || !parsed.shifts.length) parsed.shifts = def.shifts;
-    if (!Array.isArray(parsed.staff) || !parsed.staff.length) parsed.staff = def.staff;
     if (!parsed.records || typeof parsed.records !== 'object') parsed.records = {};
     if (!parsed.holidays || typeof parsed.holidays !== 'object') parsed.holidays = {};
     parsed.shifts[0].type = 'work';
@@ -348,7 +353,7 @@ function getDayWorkStat(dateStr) {
     if (getShift(getVal(dateStr, store.staff[r].id)).type === 'work') workCnt++;
   }
   var idx = store.holidays[dateStr] ? 7 : parseDate(dateStr).getDay();
-  var req = (store.reqStaff && typeof store.reqStaff[idx] === 'number') ? store.reqStaff[idx] : 10;
+  var req = (store.reqStaff && typeof store.reqStaff[idx] === 'number') ? store.reqStaff[idx] : Math.min(10, store.staff.length);
   var diff = workCnt - req;
   var diffStr = diff === 0 ? '±0' : (diff > 0 ? '+' + diff : String(diff));
   return {
@@ -674,8 +679,9 @@ function exportImage(isA4) {
   var nameW = isA4 ? 220 : 112;
   var cellW = Math.floor((W - nameW) / cols);
   var headH = isA4 ? 90 : 44;
-  var rowH = isA4 ? Math.max(48, Math.floor((1754 - headH - 40) / rows)) : 32;
-  var H = headH + rowH * rows;
+  var footH = isA4 ? 54 : 30;
+  var rowH = isA4 ? Math.max(46, Math.floor((1754 - headH - footH - 40) / rows)) : 32;
+  var H = headH + rowH * rows + footH;
 
   var cvs = document.createElement('canvas');
   cvs.width = W;
@@ -739,6 +745,27 @@ function exportImage(isA4) {
     }
   }
 
+  var fy = headH + rowH * rows;
+  ctx.fillStyle = '#e2e8f0';
+  ctx.fillRect(0, fy, nameW, footH);
+  ctx.strokeStyle = '#94a3b8';
+  ctx.strokeRect(0, fy, nameW, footH);
+  ctx.fillStyle = '#1e293b';
+  ctx.font = 'bold ' + (isA4 ? 20 : 10) + 'px sans-serif';
+  ctx.fillText('出勤計', nameW / 2, fy + footH / 2);
+
+  for (var d3 = 0; d3 < cols; d3++) {
+    var x3 = nameW + d3 * cellW;
+    var ws = getDayWorkStat(dates[d3]);
+    ctx.fillStyle = ws.ok ? '#dcfce7' : '#fee2e2';
+    ctx.fillRect(x3, fy, cellW, footH);
+    ctx.strokeStyle = '#94a3b8';
+    ctx.strokeRect(x3, fy, cellW, footH);
+    ctx.fillStyle = ws.ok ? '#15803d' : '#b91c1c';
+    ctx.font = 'bold ' + (isA4 ? 17 : 9) + 'px sans-serif';
+    ctx.fillText(ws.text, x3 + cellW / 2, fy + footH / 2);
+  }
+
   var mime = isA4 ? 'image/png' : 'image/jpeg';
   var ext = isA4 ? 'png' : 'jpg';
   var quality = isA4 ? 1.0 : 0.75;
@@ -782,7 +809,7 @@ function importJSON(input) {
     try {
       var obj = JSON.parse(e.target.result);
       if (!obj.staff || !obj.shifts || !obj.records) throw new Error('invalid');
-      obj.reqStaff = normalizeReqStaff(obj.reqStaff);
+      obj.reqStaff = normalizeReqStaff(obj.reqStaff, obj.staff.length);
       if (Array.isArray(obj.tasks)) normalizeTasks(obj.tasks);
       store = obj;
       saveStore();
@@ -804,8 +831,12 @@ function setTaskType(i, isWeekend) {
 }
 
 function setReqStaff(idx, val) {
+  var max = store.staff.length;
   var n = Number(val);
-  store.reqStaff[idx] = isFinite(n) && n >= 0 ? Math.floor(n) : 0;
+  if (!isFinite(n) || n < 0) n = 0;
+  n = Math.floor(n);
+  if (n > max) n = max;
+  store.reqStaff[idx] = n;
   saveStore();
 }
 
@@ -820,12 +851,20 @@ function moveStaff(r, dir) {
 }
 
 function renderCfg() {
+  var maxStaff = store.staff.length;
+  store.reqStaff = normalizeReqStaff(store.reqStaff, maxStaff);
   document.getElementById('cfgStartDate').value = store.meta.startDate;
+  document.getElementById('cfgStaffCnt').textContent = maxStaff;
+
   var reqLabels = ['日', '月', '火', '水', '木', '金', '土', '祝'];
   document.getElementById('cfgReqStaff').innerHTML = reqLabels.map(function(lbl, idx) {
     var isHol = (idx === 0 || idx === 6 || idx === 7);
+    var opts = '';
+    for (var n = 0; n <= maxStaff; n++) {
+      opts += '<option value="' + n + '"' + (store.reqStaff[idx] === n ? ' selected' : '') + '>' + n + '名</option>';
+    }
     return '<div class="req-item"><div style="font-weight:bold;' + (isHol ? 'color:#dc2626' : '') + '">' + lbl + '</div>' +
-      '<input type="number" min="0" max="99" value="' + store.reqStaff[idx] + '" onchange="setReqStaff(' + idx + ',this.value)"></div>';
+      '<select onchange="setReqStaff(' + idx + ',this.value)">' + opts + '</select></div>';
   }).join('');
 
   document.getElementById('cfgTasks').innerHTML = store.tasks.map(function(t, i) {
@@ -868,7 +907,14 @@ function addStaff() {
   var v = document.getElementById('newStaff').value.trim();
   if (v) { store.staff.push({ id: 'emp_' + Date.now(), name: v, skills: [] }); document.getElementById('newStaff').value = ''; saveStore(); renderCfg(); }
 }
-function delStaff(r) { if (store.staff.length > 1) { store.staff.splice(r, 1); saveStore(); renderCfg(); } }
+function delStaff(r) {
+  if (store.staff.length > 1) {
+    store.staff.splice(r, 1);
+    store.reqStaff = normalizeReqStaff(store.reqStaff, store.staff.length);
+    saveStore();
+    renderCfg();
+  }
+}
 function toggleSkill(r, name, on) {
   var sk = store.staff[r].skills;
   var idx = sk.indexOf(name);
