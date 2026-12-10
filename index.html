@@ -25,6 +25,8 @@ header.editing .btn-mode{background:#fef08a;color:#713f12}
 .btn-sub{background:#334155;color:#fff}
 .btn-add{background:#2563eb;color:#fff}
 .btn-del{background:#ef4444;color:#fff;padding:4px 8px}
+.btn-move{background:#e2e8f0;color:#334155;padding:4px 8px}
+.btn-move:disabled{opacity:0.35;cursor:default}
 .btn-out{width:100%;padding:12px;font-size:14px;background:#2563eb;color:#fff;margin-bottom:8px}
 .btn-out.sub{background:#0f766e}
 .btn-out.gray{background:#475569}
@@ -111,7 +113,7 @@ nav button.active{color:#2563eb;border-top:3px solid #2563eb;background:#eff6ff}
     </div>
   </div>
   <div class="card">
-    <strong>1. 業務マスタ（平日/土日祝の必須設定）</strong>
+    <strong>1. 業務マスタ（平日/土日祝の分類設定）</strong>
     <div id="cfgTasks" style="margin-top:8px"></div>
     <div class="row" style="margin-top:8px">
       <input id="newTask" placeholder="業務名(例:締め)" style="flex:1">
@@ -119,7 +121,7 @@ nav button.active{color:#2563eb;border-top:3px solid #2563eb;background:#eff6ff}
     </div>
   </div>
   <div class="card">
-    <strong>2. 社員マスタ（名前と担当可能業務）</strong>
+    <strong>2. 社員マスタ（名前・並び順・担当可能業務）</strong>
     <div id="cfgStaff" style="margin-top:8px"></div>
     <div class="row" style="margin-top:8px">
       <input id="newStaff" placeholder="社員名" style="flex:1">
@@ -214,12 +216,26 @@ function addDays(dateStr, n) {
   return fmtDate(d);
 }
 
+function normalizeTasks(tasks) {
+  for (var i = 0; i < tasks.length; i++) {
+    if (tasks[i].we && !tasks[i].wd) {
+      tasks[i].wd = false;
+      tasks[i].we = true;
+    } else {
+      tasks[i].wd = true;
+      tasks[i].we = false;
+    }
+  }
+}
+
 function getDefaultStore() {
   return {
     meta: { version: 2, startDate: getDefaultSunday() },
     tasks: [
-      { name: '締め', wd: true, we: true },
-      { name: 'レジ', wd: true, we: true },
+      { name: '締め(平日)', wd: true, we: false },
+      { name: '締め(土日祝)', wd: false, we: true },
+      { name: 'レジ(平日)', wd: true, we: false },
+      { name: 'レジ(土日祝)', wd: false, we: true },
       { name: '発注', wd: true, we: false }
     ],
     shifts: [
@@ -236,7 +252,7 @@ function getDefaultStore() {
       return {
         id: 'emp_' + (i + 1),
         name: '社員' + String(i + 1).padStart(2, '0'),
-        skills: i < 5 ? ['締め', 'レジ'] : ['レジ']
+        skills: i < 5 ? ['締め(平日)', '締め(土日祝)', 'レジ(平日)', 'レジ(土日祝)'] : ['レジ(平日)', 'レジ(土日祝)']
       };
     }),
     records: {},
@@ -253,6 +269,7 @@ function loadStore() {
     if (!parsed || typeof parsed !== 'object') return def;
     if (!parsed.meta || !parsed.meta.startDate) parsed.meta = def.meta;
     if (!Array.isArray(parsed.tasks)) parsed.tasks = def.tasks;
+    normalizeTasks(parsed.tasks);
     if (!Array.isArray(parsed.shifts) || !parsed.shifts.length) parsed.shifts = def.shifts;
     if (!Array.isArray(parsed.staff) || !parsed.staff.length) parsed.staff = def.staff;
     if (!parsed.records || typeof parsed.records !== 'object') parsed.records = {};
@@ -486,7 +503,7 @@ tbl.addEventListener('click', function(e) {
       saveStore();
       render();
     } else if (th.dataset.err) {
-      alert(ds + '（' + (isHolidayDate(ds) ? '土日祝' : '平日') + '）\\n' + th.dataset.err);
+      alert(ds + '（' + (isHolidayDate(ds) ? '土日祝' : '平日') + '）\n' + th.dataset.err);
     }
     return;
   }
@@ -709,6 +726,7 @@ function importJSON(input) {
     try {
       var obj = JSON.parse(e.target.result);
       if (!obj.staff || !obj.shifts || !obj.records) throw new Error('invalid');
+      if (Array.isArray(obj.tasks)) normalizeTasks(obj.tasks);
       store = obj;
       saveStore();
       alert('引き継ぎデータを読み込みました');
@@ -722,12 +740,28 @@ function importJSON(input) {
   input.value = '';
 }
 
+function setTaskType(i, isWeekend) {
+  store.tasks[i].wd = !isWeekend;
+  store.tasks[i].we = isWeekend;
+  saveStore();
+}
+
+function moveStaff(r, dir) {
+  var target = r + dir;
+  if (target < 0 || target >= store.staff.length) return;
+  var temp = store.staff[r];
+  store.staff[r] = store.staff[target];
+  store.staff[target] = temp;
+  saveStore();
+  renderCfg();
+}
+
 function renderCfg() {
   document.getElementById('cfgStartDate').value = store.meta.startDate;
   document.getElementById('cfgTasks').innerHTML = store.tasks.map(function(t, i) {
     return '<div class="row"><strong style="flex:1">' + t.name + '</strong>' +
-      '<label><input type="checkbox" ' + (t.wd ? 'checked' : '') + ' onchange="store.tasks[' + i + '].wd=this.checked;saveStore()">平日</label>' +
-      '<label><input type="checkbox" ' + (t.we ? 'checked' : '') + ' onchange="store.tasks[' + i + '].we=this.checked;saveStore()">土日祝</label>' +
+      '<label><input type="radio" name="task_type_' + i + '" ' + (t.wd ? 'checked' : '') + ' onchange="setTaskType(' + i + ',false)">平日</label>' +
+      '<label><input type="radio" name="task_type_' + i + '" ' + (t.we ? 'checked' : '') + ' onchange="setTaskType(' + i + ',true)">土日祝</label>' +
       '<button type="button" class="btn-del" onclick="store.tasks.splice(' + i + ',1);saveStore();renderCfg()">削除</button></div>';
   }).join('');
 
@@ -736,8 +770,12 @@ function renderCfg() {
       var chk = st.skills.indexOf(t.name) !== -1 ? 'checked' : '';
       return '<label><input type="checkbox" ' + chk + ' onchange="toggleSkill(' + r + ',\'' + t.name + '\',this.checked)">' + t.name + '</label>';
     }).join('');
+    var upDisabled = r === 0 ? 'disabled' : '';
+    var downDisabled = r === store.staff.length - 1 ? 'disabled' : '';
     return '<div style="border-bottom:1px solid #eee;padding:6px 0"><div class="row">' +
       '<input value="' + st.name + '" onchange="store.staff[' + r + '].name=this.value;saveStore()" style="width:110px">' +
+      '<button type="button" class="btn-move" ' + upDisabled + ' onclick="moveStaff(' + r + ',-1)">↑</button>' +
+      '<button type="button" class="btn-move" ' + downDisabled + ' onclick="moveStaff(' + r + ',1)">↓</button>' +
       '<button type="button" class="btn-del" onclick="delStaff(' + r + ')">削除</button></div>' +
       '<div class="skills-box">' + skHtml + '</div></div>';
   }).join('');
@@ -756,7 +794,7 @@ function renderCfg() {
 function changeStartDate(v) { if (v) { store.meta.startDate = v; saveStore(); } }
 function addTask() {
   var v = document.getElementById('newTask').value.trim();
-  if (v) { store.tasks.push({ name: v, wd: true, we: true }); document.getElementById('newTask').value = ''; saveStore(); renderCfg(); }
+  if (v) { store.tasks.push({ name: v, wd: true, we: false }); document.getElementById('newTask').value = ''; saveStore(); renderCfg(); }
 }
 function addStaff() {
   var v = document.getElementById('newStaff').value.trim();
