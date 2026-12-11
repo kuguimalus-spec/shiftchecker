@@ -781,7 +781,7 @@ function deliverFile(blob, filename, title) {
   var file = null;
   try { file = new File([blob], filename, { type: blob.type }); } catch (e) {}
   if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
-    navigator.share({ files: [file], title: title }).catch(function() {});
+    navigator.share({ files: [file] }).catch(function() {});
     return;
   }
   var url = URL.createObjectURL(blob);
@@ -973,6 +973,26 @@ function moveStaff(r, dir) {
   renderCfg();
 }
 
+function moveTask(i, dir) {
+  var to = i + dir;
+  if (to < 0 || to >= store.tasks.length) return;
+  var tmp = store.tasks[i];
+  store.tasks[i] = store.tasks[to];
+  store.tasks[to] = tmp;
+  saveStore();
+  renderCfg();
+}
+
+function moveShift(i, dir) {
+  var to = i + dir;
+  if (to < 1 || to >= store.shifts.length) return;
+  var tmp = store.shifts[i];
+  store.shifts[i] = store.shifts[to];
+  store.shifts[to] = tmp;
+  saveStore();
+  renderCfg();
+}
+
 function renderCfg() {
   var maxStaff = store.staff.length;
   store.reqStaff = normalizeReqStaff(store.reqStaff, maxStaff);
@@ -994,6 +1014,8 @@ function renderCfg() {
     return '<div class="row"><strong style="flex:1">' + t.name + '</strong>' +
       '<label><input type="radio" name="task_type_' + i + '" ' + (t.wd ? 'checked' : '') + ' onchange="setTaskType(' + i + ',false)">平日</label>' +
       '<label><input type="radio" name="task_type_' + i + '" ' + (t.we ? 'checked' : '') + ' onchange="setTaskType(' + i + ',true)">土日祝</label>' +
+      '<button type="button" class="btn-ord" onclick="moveTask(' + i + ',-1)" ' + (i === 0 ? 'disabled' : '') + '>↑</button>' +
+      '<button type="button" class="btn-ord" onclick="moveTask(' + i + ',1)" ' + (i === store.tasks.length - 1 ? 'disabled' : '') + '>↓</button>' +
       '<button type="button" class="btn-del" onclick="store.tasks.splice(' + i + ',1);saveStore();renderCfg()">削除</button></div>';
   }).join('');
 
@@ -1017,6 +1039,8 @@ function renderCfg() {
       '<span style="font-size:11px">(' + (s.type === 'work' ? '出勤' : '休日') + ')</span>' +
       '<label style="margin-left:auto"><input type="checkbox" ' + (s.toggle ? 'checked' : '') + ' onchange="store.shifts[' + i + '].toggle=this.checked;saveStore()">トグル</label>' +
       '<label><input type="checkbox" ' + (s.bold ? 'checked' : '') + ' onchange="store.shifts[' + i + '].bold=this.checked;saveStore();renderCfg()">太字</label>' +
+      '<button type="button" class="btn-ord" onclick="moveShift(' + i + ',-1)" ' + (i === 1 ? 'disabled' : '') + '>↑</button>' +
+      '<button type="button" class="btn-ord" onclick="moveShift(' + i + ',1)" ' + (i === store.shifts.length - 1 ? 'disabled' : '') + '>↓</button>' +
       '<button type="button" class="btn-del" onclick="store.shifts.splice(' + i + ',1);saveStore();renderCfg()">削除</button></div>';
   }).join('');
 }
